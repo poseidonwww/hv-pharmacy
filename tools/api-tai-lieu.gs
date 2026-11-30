@@ -224,7 +224,7 @@ function thuLich() { const l = lichLamViec_(); Logger.log(JSON.stringify({ thang
 /* Công khai: "Nghỉ phép ốm" hiện là "Nghỉ phép" (không công khai lý do sức khoẻ) */
 function kieuCongKhai_(k) {
   /* "Phép ốm", "Phép con ốm" công khai thành "Nghỉ phép" (giữ buổi); nhiều đơn cùng ngày nối bằng " + " */
-  return String(k).split(' + ').map(x => /ốm|\bom\b/i.test(x) ? 'Nghỉ phép' + (/sáng/i.test(x) ? ' (sáng)' : /chiều/i.test(x) ? ' (chiều)' : '') : x.trim()).join(' + ');
+  return String(k).split(' + ').map(x => /ốm|\bom\b|thai sản|ma chay|hiếu hỉ/i.test(x) ? 'Nghỉ phép' + (/sáng/i.test(x) ? ' (sáng)' : /chiều/i.test(x) ? ' (chiều)' : '') : x.trim()).join(' + ');
 }
 function viTriTuNhan_(nhan) {
   const t = boDau_(nhan);
@@ -262,7 +262,7 @@ function docNghiTongHop_(rows, c, nghi, chuNghi) {
    - Thiếu định mức → đơn "Chờ duyệt" (lãnh đạo duyệt trên web). Đổi trực: người nhận đồng ý → tự ghi vào lưới (nếu vẫn đủ định mức). */
 /* Loại nghỉ (26/11/2026): mặc định "Phép tháng" cả ngày; mỗi loại chọn được buổi: cả ngày / (sáng) / (chiều).
    "Phép khác" phải ghi nội dung (cột Ghi chú). Các kiểu cũ (Nghỉ sáng/chiều/phép năm/phép ốm) vẫn đọc được. */
-const LOAI_NGHI = ['Phép tháng', 'Phép năm', 'Phép ốm', 'Phép con ốm', 'Đi học', 'Công tác', 'Phép khác'];
+const LOAI_NGHI = ['Phép tháng', 'Phép năm', 'Phép ốm', 'Phép con ốm', 'Ma chay, hiếu hỉ', 'Thai sản', 'Đi học', 'Công tác', 'Phép khác'];   /* khớp ký hiệu chấm công HRM: P F O CO DB TS (30/11/2026) */
 const KIEU_NGHI = [].concat(...LOAI_NGHI.map(l => [l, l + ' (sáng)', l + ' (chiều)']), ['Nghỉ trực cả ngày', 'Nghỉ trực sáng', 'Nghỉ trực chiều']);
 const KIEU_CU = ['Nghỉ sáng', 'Nghỉ chiều', 'Nghỉ phép năm', 'Nghỉ phép ốm'];
 const VAI_TRUC = { cp: ['Trực cấp phát', 'truc cap phat'], kho: ['Trực kho', 'truc kho'], kem: ['Kèm buổi trưa', 'kem'] };
@@ -347,7 +347,7 @@ function taiThang_(id, cThang) {
     if (!r[0] && !String(r[2]).trim()) return;
     const tu = isoCua_(r[0], tz);
     T.dk.push({ hang: i + 4, tu: tu, den: isoCua_(r[1], tz) || tu, ten: String(r[2]).trim(), kieu: String(r[4]).trim(), ghiChu: String(r[5]),
-      tt: String(r[6]).trim(), thay: String(r[7]).trim(), ma: String(r[9]).trim(), note: String(r[10]) });
+      tt: String(r[6]).trim(), thay: String(r[7]).trim(), ma: String(r[9]).trim(), note: String(r[10]), luc: r[8] instanceof Date ? Utilities.formatDate(r[8], tz, 'dd/MM HH:mm') : String(r[8] || '') });
   });
   sh('Làm thay').getRange(2, 1, 299, 9).getValues().forEach((r, i) => {
     if (!r[0] || !String(r[2]).trim()) return;
@@ -494,7 +494,7 @@ function ghiDon_(T, o) {
   const sh = T.ss.getSheetByName('Đăng ký nghỉ'), h = dongTrong_(T, 'Đăng ký nghỉ', 4, T.dk.map(r => r.hang), 203);
   sh.getRange(h, 1, 1, 3).setValues([[ngayCua_(o.tu), o.den !== o.tu ? ngayCua_(o.den) : '', o.ten]]);
   sh.getRange(h, 5, 1, 7).setValues([[o.kieu, o.ghiChu || '', o.tt, o.thay || '', new Date(), o.ma, o.note || '']]);
-  o.hang = h; T.dk.push(o);
+  o.hang = h; o.luc = Utilities.formatDate(new Date(), TZ_VN, 'dd/MM HH:mm'); T.dk.push(o);
 }
 function ghiLamThay_(T, o) {
   const sh = T.ss.getSheetByName('Làm thay'), h = dongTrong_(T, 'Làm thay', 2, T.lt.map(r => r.hang), 300);
@@ -834,7 +834,7 @@ function cuaToi_(ai) {
   const hom = homNay_(), tu = congNgay_(hom, -31), n = nn_(ai.ten), o = { don: [], doi: [], choToi: [], truc: [], choDuyet: [], icsK: khoaIcs_(ai.ten) };
   for (const T of cacThang_()) {
     for (const r of T.dk) if (nn_(r.ten) === n && r.den >= tu)
-      o.don.push({ ma: r.ma, tu: r.tu, den: r.den, kieu: r.kieu, tt: r.tt || 'Đã duyệt', thay: r.thay, note: r.note, huy: !!r.ma && r.tu >= hom && /^(Đã duyệt|Chờ duyệt|Chờ người làm thay)$/.test(r.tt) });
+      o.don.push({ ma: r.ma, tu: r.tu, den: r.den, kieu: r.kieu, tt: r.tt || 'Đã duyệt', thay: r.thay, note: r.note, luc: r.luc || '', huy: !!r.ma && r.tu >= hom && /^(Đã duyệt|Chờ duyệt|Chờ người làm thay)$/.test(r.tt) });
     for (const r of T.dt) if (nn_(r.nguoi) === n && r.ngay >= tu)
       o.doi.push({ ma: r.ma, ngay: r.ngay, vai: VAI_TRUC[r.vai] ? VAI_TRUC[r.vai][0] : '', nhan: r.nhan, ngayDoi: r.ngayDoi, tt: r.tt, note: r.note, huy: /^Chờ/.test(r.tt) });
     const toi = T.nv.find(x => nn_(x.ten) === n);
@@ -852,7 +852,7 @@ function cuaToi_(ai) {
     }
     for (const k of T.ngays) if (k >= hom) for (const v of Object.keys(VAI_TRUC)) if (nn_((T.truc[k] || {})[v]) === n) o.truc.push({ ngay: k, vai: v, ten: VAI_TRUC[v][0] });
     if (ai.laLD) {
-      for (const r of T.dk) if (/^Chờ/.test(r.tt)) o.choDuyet.push({ loai: 'nghi', ma: r.ma, ten: r.ten, tu: r.tu, den: r.den, kieu: r.kieu, tt: r.tt, thay: r.thay, ghiChu: r.ghiChu, note: r.note });
+      for (const r of T.dk) if (/^Chờ/.test(r.tt)) o.choDuyet.push({ loai: 'nghi', ma: r.ma, ten: r.ten, tu: r.tu, den: r.den, kieu: r.kieu, tt: r.tt, thay: r.thay, ghiChu: r.ghiChu, note: r.note, luc: r.luc || '' });
       for (const r of T.dt) if (/^Chờ/.test(r.tt)) o.choDuyet.push({ loai: 'doi', ma: r.ma, ngay: r.ngay, vai: VAI_TRUC[r.vai] ? VAI_TRUC[r.vai][0] : '', nguoi: r.nguoi, nhan: r.nhan, ngayDoi: r.ngayDoi, tt: r.tt, note: r.note });
     }
   }

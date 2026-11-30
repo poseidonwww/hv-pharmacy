@@ -146,7 +146,7 @@ body{--c-thang:color-mix(in srgb,var(--brand) 26%,var(--surface));--c-nam:color-
 .nc b{font-weight:600}
 .nc small{font-size:11.5px;font-weight:600;color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .nc.l-thang{background:var(--c-thang);border-color:transparent}.nc.l-nam{background:var(--c-nam);border-color:transparent}
-.nc.l-om,.nc.l-conom{background:var(--c-om);border-color:transparent}.nc.l-hoc,.nc.l-ct,.nc.l-khac{background:var(--c-khac);border-color:transparent}
+.nc.l-om,.nc.l-conom,.nc.l-ts{background:var(--c-om);border-color:transparent}.nc.l-hoc,.nc.l-ct,.nc.l-khac,.nc.l-db{background:var(--c-khac);border-color:transparent}
 .nc.l-truc{background:var(--c-truc);border-color:transparent}
 .wk tr.offrow td .nc{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;margin:0 0 4px;white-space:normal}
 .wk tr.offrow td .nc b{white-space:nowrap}
@@ -236,6 +236,37 @@ body{--c-thang:color-mix(in srgb,var(--brand) 26%,var(--surface));--c-nam:color-
 .ng-s{color:var(--muted)}
 .ng-it.nhom{color:var(--muted)}.ng-it.nhom b{color:var(--ink)}
 .ng-dk{margin-top:10px}
+.ma-hrm{display:block;margin-top:4px;font-weight:500;color:var(--muted)}
+.dk small.ma{display:inline-block;font-weight:700;font-size:11px;color:var(--brand);border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-left:3px}
+.dk small.luc{color:var(--muted)}
+.nn{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 8px}
+.nn-h{display:block;font-size:var(--fs-sm);margin-bottom:4px}
+.nn-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0;border-top:1px dashed var(--line)}
+.nn-r.bo .nn-d{color:var(--muted);text-decoration:line-through}
+.nn-d{min-width:72px;font-weight:600;font-size:var(--fs-sm)}
+.nn-r select{width:auto;flex:1 1 150px;font:500 var(--fs-sm) var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 7px;max-width:100%}
+.nn-s{font-size:var(--fs-xs);color:var(--muted)}
+.tq-the{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.tq-the>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.tq-the b{display:block;font-size:22px;line-height:1.2;color:var(--brand)}
+.tq-the small{font-size:var(--fs-xs);color:var(--muted)}
+.tq-the .cho b{color:#c27c00}.tq-the .thieu b{color:var(--accent)}
+.tq-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.tq-c{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:54px;padding:4px 5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tq-c b{font-size:var(--fs-sm)}.tq-c small{font-size:11px;color:var(--muted);line-height:1.2}
+.tq-c.thieu{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.tq-c.tod{box-shadow:inset 0 0 0 2px var(--brand)}.tq-c.sel{background:var(--tint);border-color:var(--brand)}
+.tq-d{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto}
+.tq-d i,.tq-i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.tq-d i.ok,.tq-i.ok{background:#1c8a4c}.tq-d i.cho,.tq-i.cho{background:#e08a00}
+.tq-ct{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:var(--fs-sm)}
+.tq-ct .chips{margin:6px 0}.tq-cho{margin-top:4px}
+.tq h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tq h3 .wk-nav{margin-left:auto}
+.dl-loc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dl-loc .chip{font:600 var(--fs-xs) var(--font);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 11px;cursor:pointer}
+.dl-loc .chip.on{color:var(--brand);border-color:var(--brand);background:var(--tint)}.dl-loc .chip:disabled{opacity:.45;cursor:default}
+.dl-tong{margin:2px 0 4px}
+@media (max-width:560px){.tq-the{grid-template-columns:repeat(2,1fr)}.tq-c{min-height:46px;padding:3px}.tq-c small{display:none}}
 .ng-b{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .ng-b .btn{flex:1;justify-content:center;min-width:110px;padding:11px 12px}
 .ng-tc{margin-top:8px;font-size:var(--fs-sm)}
@@ -550,15 +581,22 @@ const oLamThay=k=>{const ds=(L.lamThay||{})[k]||[];return ds.length?`<div class=
 
 /* ====== Tự đăng ký nghỉ · đổi trực (API POST, đăng nhập bằng tên + mã cá nhân) ====== */
 /* Loại nghỉ: mặc định "Phép tháng" cả ngày; chọn được buổi. "Nghỉ trực" = thay mặc định nghỉ trực cả ngày (vd chỉ nghỉ sáng) */
-const LOAI_NGHI=["Phép tháng","Phép năm","Phép ốm","Phép con ốm","Đi học","Công tác","Nghỉ trực","Phép khác"];
+/* Loại nghỉ khớp ký hiệu chấm công HRM viện (My HungVuong, 30/11/2026): P F O CO DB TS A.
+   Nửa ngày trên HRM ghi xc (đi làm buổi chiều = nghỉ sáng) / xs (đi làm buổi sáng = nghỉ chiều). Đi học, công tác, phép khác: không có ký hiệu nghỉ trên HRM. */
+const LOAI_NGHI=["Phép tháng","Phép năm","Phép ốm","Phép con ốm","Ma chay, hiếu hỉ","Thai sản","Nghỉ trực","Đi học","Công tác","Phép khác"];
+const MA_HRM={"Phép tháng":"P","Phép năm":"F","Phép ốm":"O","Phép con ốm":"CO","Ma chay, hiếu hỉ":"DB","Thai sản":"TS","Nghỉ trực":"A"};
+const maHRM=k=>MA_HRM[String(k).replace(/ \((sáng|chiều)\)$/,"")]||(/^Nghỉ trực/.test(k)?"A":"");
+const tenLoai=x=>(MA_HRM[x]?MA_HRM[x]+" · ":"")+(x==="Phép ốm"?"Phép ốm (bản thân)":x);
+const goiYHRM=(loai,buoi)=>MA_HRM[loai]?`Ký hiệu HRM: <b>${MA_HRM[loai]}</b>${buoi==="Sáng"?" · nửa ngày ghi <b>xc</b>":buoi==="Chiều"?" · nửa ngày ghi <b>xs</b>":""}`:"Không có ký hiệu nghỉ trên HRM";
 const BUOI_CHON=["Cả ngày","Sáng","Chiều"];
-const ghep=()=>F.loai==="Nghỉ trực"?{"Cả ngày":"Nghỉ trực cả ngày","Sáng":"Nghỉ trực sáng","Chiều":"Nghỉ trực chiều"}[F.buoi]:F.loai+(F.buoi==="Sáng"?" (sáng)":F.buoi==="Chiều"?" (chiều)":"");
+const ghepK=(loai,buoi)=>loai==="Nghỉ trực"?{"Cả ngày":"Nghỉ trực cả ngày","Sáng":"Nghỉ trực sáng","Chiều":"Nghỉ trực chiều"}[buoi]:loai+(buoi==="Sáng"?" (sáng)":buoi==="Chiều"?" (chiều)":"");
+const ghep=()=>ghepK(F.loai,F.buoi);
 const buoiCua=k=>{const t=norm(k);return /sang/.test(t)?["S"]:/chieu/.test(t)?["C"]:["S","C"]};
 const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
 const thuDm=s=>s?THU_NGAN[tuIso(s).getDay()]+" "+dm(s):"";
 const khoang=(a,b)=>thuDm(a)+(b&&b!==a?" – "+thuDm(b):"");
-let S=null, dkMsg=null, dkBan=false, dkDoiMa=false;
-const F={ngays:[],loai:"Phép tháng",buoi:"Cả ngày",khac:"",thay:"",ghiChu:"",ca:"",nhan:"",doi:""};
+let S=null, dkMsg=null, dkBan=false, dkDoiMa=false, DL="";
+const F={ngays:[],loai:"Phép tháng",buoi:"Cả ngày",khac:"",thay:"",ghiChu:"",ca:"",nhan:"",doi:"",den:"",ct:{}};
 try{S=JSON.parse(localStorage.getItem("hv-lich-dn")||"null");if(S)S.nho=true}catch(e){}
 /* "Ghi nhớ trên máy này": lưu cả dữ liệu lần trước để mở lại trang hiện ngay, rồi cập nhật ngầm */
 const luuS=nho=>{try{if(nho&&S){S.nho=true;localStorage.setItem("hv-lich-dn",JSON.stringify({ten:S.ten,ma:S.ma,laLD:S.laLD,cuaToi:S.cuaToi,nghiNam:S.nghiNam}))}else localStorage.removeItem("hv-lich-dn")}catch(e){}};
@@ -585,7 +623,7 @@ async function chay(hd,du,o){
 /* Thống kê tải sau (không chặn đăng nhập) */
 function taiThongKe(){if(S&&S.ma)goiApi("thongKe",{}).then(()=>{if($("dk-tk"))xemTruoc()}).catch(()=>{})}
 /* Kiểu nghỉ hiện công khai (ốm → nghỉ phép), giống máy chủ */
-const kieuCK=k=>/ốm/i.test(k)?"Nghỉ phép"+(/sáng/i.test(k)?" (sáng)":/chiều/i.test(k)?" (chiều)":""):k;
+const kieuCK=k=>/ốm|thai sản|ma chay|hiếu hỉ/i.test(k)?"Nghỉ phép"+(/sáng/i.test(k)?" (sáng)":/chiều/i.test(k)?" (chiều)":""):k;
 const msgHtml=()=>dkMsg?`<div class="dk-msg ${dkMsg.t}" role="status">${esc(dkMsg.s)}</div>`:"";
 const pill=t=>`<span class="pill ${/^(Đã duyệt|Đã áp dụng)$/.test(t)?"ok":/^(Chờ|Đang)/.test(t)?"warn":"mute"}">${esc(t)}</span>`;
 /* Vai trực của 1 người trong lưới công khai (để chọn ca đổi lại) */
@@ -595,10 +633,10 @@ function trucCua(ten){
   return o;
 }
 /* ====== Lịch nghỉ của tôi: tô màu theo loại; bấm 1 ngày → xem trạng thái, nghỉ / huỷ – tự lưu (hàng đợi, gộp lệnh) ====== */
-const LOAI_TK=k=>{const t=norm(k);return /con om/.test(t)?"conom":/om/.test(t)?"om":/phep nam/.test(t)?"nam":/truc/.test(t)?"truc":/di hoc/.test(t)?"hoc":/cong tac/.test(t)?"ct":/phep khac/.test(t)?"khac":"thang"};
-const TEN_TK={thang:"Phép tháng",nam:"Phép năm",om:"Phép ốm",conom:"Phép con ốm",hoc:"Đi học",ct:"Công tác",khac:"Phép khác",truc:"Nghỉ trực"};
-const MAU_LOAI={thang:"var(--c-thang)",nam:"var(--c-nam)",om:"var(--c-om)",conom:"var(--c-om)",hoc:"var(--c-khac)",ct:"var(--c-khac)",khac:"var(--c-khac)",truc:"var(--c-truc)"};
-const CHU_LOAI={thang:"T",nam:"N",om:"Ô",conom:"Ô",hoc:"H",ct:"C",khac:"K",truc:"tr"};
+const LOAI_TK=k=>{const t=norm(k);return /con om/.test(t)?"conom":/thai san/.test(t)?"ts":/ma chay|hieu hi/.test(t)?"db":/om/.test(t)?"om":/phep nam/.test(t)?"nam":/truc/.test(t)?"truc":/di hoc/.test(t)?"hoc":/cong tac/.test(t)?"ct":/phep khac/.test(t)?"khac":"thang"};
+const TEN_TK={thang:"Phép tháng",nam:"Phép năm",om:"Phép ốm",conom:"Phép con ốm",db:"Ma chay, hiếu hỉ",ts:"Thai sản",hoc:"Đi học",ct:"Công tác",khac:"Phép khác",truc:"Nghỉ trực"};
+const MAU_LOAI={thang:"var(--c-thang)",nam:"var(--c-nam)",om:"var(--c-om)",conom:"var(--c-om)",ts:"var(--c-om)",db:"var(--c-khac)",hoc:"var(--c-khac)",ct:"var(--c-khac)",khac:"var(--c-khac)",truc:"var(--c-truc)"};
+const CHU_LOAI={thang:"P",nam:"F",om:"O",conom:"CO",db:"DB",ts:"TS",hoc:"H",ct:"CT",khac:"K",truc:"A"};   /* = ký hiệu chấm công HRM */
 const SO_NGAY=k=>{const t=norm(k);return /truc/.test(t)&&!/sang|chieu/.test(t)?1:/sang|chieu/.test(t)?0.5:1};
 const soVN=x=>String(x).replace(".",",");
 let NG="", HANG=[], dangLuu=false, ttLuu=null;
@@ -630,8 +668,8 @@ function veLichChon(){
       const chu=[...new Set(ds.map(x=>CHU_LOAI[LOAI_TK(x.kieu)]))].join("");
       c+=`<button type="button" class="cd${k===NG?" sel":""}${cho?" cho":""}${k<hom?" qua":""}${vuaDu(k)?" sat":""}${leCua(k)?" le":""}" data-ngay="${k}" style="${nenO(ds)}"${tt||leCua(k)?` title="${esc([leCua(k),tt].filter(Boolean).join(" · "))}"`:""}>${chu?`<em class="lt">${chu}</em>`:""}<b>${i}</b>${trucN[k]?`<i class="trc"></i>`:""}<span class="dots">${"•".repeat(Math.min(nh,4))}${nh>4?"+":""}</span></button>`}
     return c+`</div></div>`}).join("")
-    +`<p class="dk-note cal-chu">${["thang","nam","om","khac","truc"].map(t=>`<span class="sw" style="background:${MAU_LOAI[t]}"></span><b>${CHU_LOAI[t]}</b> ${t==="om"?"phép ốm/con ốm":t==="khac"?"đi học (H), công tác (C), khác (K)":TEN_TK[t].toLowerCase()}`).join(" ")} · số đỏ = ngày lễ · nửa ô trên = sáng, dưới = chiều · viền nét đứt = chờ duyệt/đang lưu · <b>•</b> số người cùng nhóm nghỉ (đỏ: nhóm vừa đủ người) · <i class="trc mini"></i> có lịch trực</p>`;
-  el.querySelectorAll("[data-ngay]").forEach(b=>b.onclick=()=>{NG=NG===b.dataset.ngay?"":b.dataset.ngay;ttLuu=dangLuu?ttLuu:null;veLichChon();veNgay();if(NG)$("dk-ngay").scrollIntoView({block:"nearest",behavior:"smooth"})});
+    +`<p class="dk-note cal-chu">Chữ trong ô = ký hiệu chấm công HRM: ${[["thang","<b>P</b> phép tháng"],["nam","<b>F</b> phép năm"],["om","<b>O</b> ốm · <b>CO</b> con ốm · <b>TS</b> thai sản"],["khac","<b>DB</b> ma chay, hiếu hỉ · <b>H</b> đi học · <b>CT</b> công tác · <b>K</b> khác"],["truc","<b>A</b> nghỉ trực"]].map(([t,x])=>`<span class="sw" style="background:${MAU_LOAI[t]}"></span>${x}`).join(" ")} · số đỏ = ngày lễ · nửa ô trên = sáng, dưới = chiều · viền nét đứt = chờ duyệt/đang lưu · <b>•</b> số người cùng nhóm nghỉ (đỏ: nhóm vừa đủ người) · <i class="trc mini"></i> có lịch trực</p>`;
+  el.querySelectorAll("[data-ngay]").forEach(b=>b.onclick=()=>{NG=NG===b.dataset.ngay?"":b.dataset.ngay;F.den="";F.ct={};ttLuu=dangLuu?ttLuu:null;veLichChon();veNgay();if(NG)$("dk-ngay").scrollIntoView({block:"nearest",behavior:"smooth"})});
 }
 const ttHtml=()=>ttLuu?`<span class="luu ${ttLuu.t}">${esc(ttLuu.s)}</span>`:"";
 /* Khung chi tiết ngày đang chọn */
@@ -649,10 +687,14 @@ function veNgay(){
     const con=BUOI_CHON.filter(b=>b==="Cả ngày"?!daBuoi.S&&!daBuoi.C:!daBuoi[b==="Sáng"?"S":"C"]);
     if(con.length){
       const thieu=b=>{const bu=b==="Cả ngày"?["S","C"]:[b==="Sáng"?"S":"C"];return bu.some(x=>{const r=ns.find(y=>y[1]===x);return r&&r[2]-1<r[3]})};
-      h+=`<div class="ng-dk"><div class="dk-grid"><label>Loại nghỉ<select data-f="loai">${LOAI_NGHI.map(x=>`<option${F.loai===x?" selected":""}>${x}</option>`).join("")}</select></label>
-        ${F.loai==="Phép khác"?`<label>Loại phép khác <small>(bắt buộc)</small><input data-f="khac" value="${esc(F.khac)}" maxlength="80" placeholder="vd: phép cưới"></label>`:""}</div>
-        <div class="ng-b">${con.map(b=>`<button type="button" class="btn primary" data-nghi="${b}">Nghỉ ${b.toLowerCase()}${thieu(b)?" *":""}</button>`).join("")}</div>
-        ${con.some(thieu)?`<p class="dk-note">* Nhóm sẽ thiếu người → đơn chờ lãnh đạo duyệt (hoặc chọn người làm thay).</p>`:""}
+      const nsKs=Object.keys(L.nhanSu||{}).sort(),maxK=nsKs[nsKs.length-1]||k,ds2=dsNhieu(k);
+      const khacCan=F.loai==="Phép khác"||ds2.some(r=>r.loai==="Phép khác");
+      h+=`<div class="ng-dk"><div class="dk-grid"><label>Loại nghỉ<select data-f="loai">${LOAI_NGHI.map(x=>`<option value="${x}"${F.loai===x?" selected":""}>${esc(tenLoai(x))}</option>`).join("")}</select><small class="ma-hrm">${goiYHRM(F.loai,"")}</small></label>
+        <label>Nghỉ đến ngày <small>(nhiều ngày – để trống nếu chỉ nghỉ ngày này)</small><input type="date" data-f="den" min="${k}" max="${maxK}" value="${F.den>k?F.den:""}"></label>
+        ${khacCan?`<label>Loại phép khác <small>(bắt buộc)</small><input data-f="khac" value="${esc(F.khac)}" maxlength="80" placeholder="vd: phép cưới"></label>`:""}</div>
+        ${ds2.length?oNhieuNgay(ds2)
+        :`<div class="ng-b">${con.map(b=>`<button type="button" class="btn primary" data-nghi="${b}">Nghỉ ${b.toLowerCase()}${thieu(b)?" *":""}</button>`).join("")}</div>
+        ${con.some(thieu)?`<p class="dk-note">* Nhóm sẽ thiếu người → đơn chờ lãnh đạo duyệt (hoặc chọn người làm thay).</p>`:""}`}
         ${truc.length?`<p class="dk-note warn-t">Bạn có lịch ${esc(truc.join(", "))} ngày này – nhờ người trực thay ở mục bên dưới.</p>`:""}
         <details class="ng-tc"${F.thay||F.ghiChu?" open":""}><summary>Tuỳ chọn: người làm thay, ghi chú</summary><div class="dk-grid">
         <label>Người làm thay<select data-f="thay"><option value="">— Không —</option>${(L.nhanVien||[]).filter(x=>norm(x.ten)!==norm(S.ten)).map(x=>`<option${F.thay===x.ten?" selected":""}>${esc(x.ten)}</option>`).join("")}</select></label>
@@ -660,14 +702,47 @@ function veNgay(){
     }
   }else h+=`<p class="dk-note">${k<hom?"Ngày đã qua – muốn sửa, báo lãnh đạo khoa.":"Ngày này chưa mở đăng ký."}</p>`;
   el.innerHTML=h;
-  el.querySelectorAll("[data-f]").forEach(i=>{i.oninput=i.onchange=()=>{const f=i.dataset.f,cu=F[f];F[f]=i.value;if(f==="loai"&&cu!==i.value)veNgay()}});
-  $("ng-dong").onclick=()=>{NG="";veLichChon();veNgay()};
+  el.querySelectorAll("[data-f]").forEach(i=>{const f=i.dataset.f,doi=()=>{const cu=F[f];F[f]=i.value;
+    if(f==="loai"&&cu!==i.value){for(const x of Object.values(F.ct))x.loai=i.value;veNgay()}
+    else if(f==="den"&&cu!==i.value){F.ct={};veNgay()}};
+    if(f==="den"||f==="loai")i.onchange=doi;else i.oninput=i.onchange=doi});
+  el.querySelectorAll("[data-ctl],[data-ctb]").forEach(i=>i.onchange=()=>{const d=i.dataset.ctl||i.dataset.ctb,x=F.ct[d]=F.ct[d]||{};if(i.dataset.ctl)x.loai=i.value;else x.buoi=i.value;veNgay()});
+  if($("nn-bo"))$("nn-bo").onclick=()=>{F.den="";F.ct={};veNgay()};
+  if($("nn-gui"))$("nn-gui").onclick=()=>{const ds=dsNhieu(k).filter(r=>r.buoi!=="Không");
+    if(!ds.length){ttLuu={t:"err",s:"Chưa chọn ngày nào để nghỉ"};veNgay();return}
+    if(ds.some(r=>r.loai==="Phép khác")&&!F.khac.trim()){ttLuu={t:"err",s:"Ghi rõ loại phép khác"};veNgay();return}
+    xepNhieu(ds.map(r=>{const kieu=ghepK(r.loai,r.buoi),gc=r.loai==="Phép khác"?F.khac.trim()+(F.ghiChu?" · "+F.ghiChu:""):F.ghiChu;
+      return {hd:"guiNghi",du:{ngays:[r.k],kieu,nguoiThay:F.thay,ghiChu:gc},apDung:()=>apNghi(r.k,kieu)}}));
+    F.den="";F.ct={}};
+  $("ng-dong").onclick=()=>{NG="";F.den="";F.ct={};veLichChon();veNgay()};
   el.querySelectorAll("[data-nghi]").forEach(b=>b.onclick=()=>{
     if(F.loai==="Phép khác"&&!F.khac.trim()){ttLuu={t:"err",s:"Ghi rõ loại phép khác"};veNgay();return}
     const kieu=(F.buoi=b.dataset.nghi,ghep()),gc=F.loai==="Phép khác"?F.khac.trim()+(F.ghiChu?" · "+F.ghiChu:""):F.ghiChu;
     xep({hd:"guiNghi",du:{ngays:[k],kieu,nguoiThay:F.thay,ghiChu:gc},apDung:()=>apNghi(k,kieu)})});
   el.querySelectorAll("[data-huy1]").forEach(b=>b.onclick=()=>{const ma=b.dataset.huy1;xep({hd:"huy",du:{mas:[ma]},apDung:()=>apHuy(ma)})});
 }
+/* Nghỉ nhiều ngày (như HRM "Chi tiết từng ngày"): từ NG đến F.den, mỗi ngày chọn loại + buổi riêng.
+   Bỏ ngày chưa mở đăng ký; buổi đã nghỉ thì không chọn lại được. */
+function dsNhieu(k){
+  if(!F.den||F.den<=k)return [];
+  const hom=iso(HOM),nc=nghiCuaToi(),nv=nvToi(),o=[];
+  for(let d=tuIso(k);iso(d)<=F.den&&o.length<31;d=congNgay(d,1)){const x=iso(d);if(!(L.nhanSu||{})[x]||x<hom)continue;
+    const da={};for(const y of nc[x]||[])if(!y.tuDong)for(const b of buoiCua(y.kieu))da[b]=1;
+    const con=BUOI_CHON.filter(b=>b==="Cả ngày"?!da.S&&!da.C:!da[b==="Sáng"?"S":"C"]);
+    const ns=((L.nhanSu||{})[x]||[]).filter(y=>y[0]===nv.viTri),c=F.ct[x]||{};
+    const buoi=c.buoi&&(c.buoi==="Không"||con.includes(c.buoi))?c.buoi:(con[0]||"Không");
+    const thieu=buoi!=="Không"&&(buoi==="Cả ngày"?["S","C"]:[buoi==="Sáng"?"S":"C"]).some(b=>{const r=ns.find(y=>y[1]===b);return r&&r[2]-1<r[3]});
+    o.push({k:x,con,loai:c.loai||F.loai,buoi,thieu,truc:S.cuaToi.truc.some(t=>t.ngay===x),da:!con.length})}
+  return o;
+}
+function oNhieuNgay(ds){
+  const gui=ds.filter(r=>r.buoi!=="Không"),so=gui.reduce((s,r)=>s+(r.buoi==="Cả ngày"?1:.5),0);
+  return `<div class="nn"><b class="nn-h">Chi tiết từng ngày (${ds.length})</b>${ds.map(r=>`<div class="nn-r${r.buoi==="Không"?" bo":""}"><span class="nn-d">${thuDm(r.k)}${r.truc?` <i class="trc mini" title="Có lịch trực"></i>`:""}</span>${r.da?`<small class="nn-s">đã nghỉ cả ngày</small>`
+    :`<select data-ctl="${r.k}" aria-label="Loại nghỉ ${dm(r.k)}">${LOAI_NGHI.map(x=>`<option value="${x}"${r.loai===x?" selected":""}>${esc(tenLoai(x))}</option>`).join("")}</select><select data-ctb="${r.k}" aria-label="Buổi ${dm(r.k)}">${r.con.concat(["Không"]).map(b=>`<option value="${b}"${r.buoi===b?" selected":""}>${b==="Không"?"Không nghỉ":b}</option>`).join("")}</select>${r.thieu?`<small class="nn-s warn-t">* thiếu người</small>`:""}`}</div>`).join("")}
+    <div class="ng-b"><button type="button" class="btn primary" id="nn-gui"${gui.length?"":" disabled"}>Gửi ${gui.length} đơn · ${soVN(so)} ngày</button><button type="button" class="btn" id="nn-bo">Chỉ nghỉ ngày đầu</button></div>
+    <p class="dk-note">Mỗi ngày là 1 đơn riêng (duyệt/huỷ riêng). Chọn "Không nghỉ" để bỏ ngày đó (vd ngày không có lịch làm).${ds.some(r=>r.thieu)?" * Ngày đó nhóm sẽ thiếu người → chờ lãnh đạo duyệt.":""}${ds.some(r=>r.truc)?" <i class=\"trc mini\"></i> Ngày có lịch trực – nhờ người trực thay ở mục bên dưới.":""}</p></div>`;
+}
+function xepNhieu(vs){for(const v of vs){v.apDung();HANG.push(v)}ttLuu={t:"cho",s:"Đang lưu…"};ve();veDK();chayHang()}
 /* Hiện ngay trên màn hình (lạc quan) – máy chủ xác nhận sau */
 function apNghi(k,kieu){
   const nv=nvToi();S.cuaToi.don.push({ma:"",tu:k,den:k,kieu,tt:"Đang lưu…",huy:false});if(S.nghiNam)S.nghiNam.push({ngay:k,kieu,tt:"Đang lưu…"});
@@ -753,6 +828,34 @@ function ganPhanTruc(){
     const b=$("pt-ghi");if(!b.dataset.chac){b.dataset.chac=1;b.textContent="Bấm lần nữa để ghi "+ds.length+" ngày";b.classList.add("primary");return}
     chay("apTruc",{ds,ghiDe:PT.ghiDe},{cho:"Đang ghi phân trực vào lịch… (khoảng 20–40 giây)",ok:()=>{PT.kq=null}})};
 }
+/* ===== Lãnh đạo: tổng quan nghỉ theo tháng (học theo HRM) – thẻ số liệu + lịch số người nghỉ/ngày; lọc theo Bộ phận ===== */
+let TQ={m:"",ngay:""};
+const soNgayK=k=>Math.min(1,String(k).split(/\s*\+\s*/).filter(p=>!/truc/.test(norm(p))).reduce((s,p)=>s+(buoiCua(p).length===2?1:.5),0));
+function oTongQuan(C){
+  const thg=[...new Set(Object.keys(L.nhanSu||{}).concat(Object.keys(L.nghi||{})).map(k=>k.slice(0,7)))].sort();
+  if(!thg.length)return "";
+  const nay=iso(HOM).slice(0,7);if(!TQ.m||!thg.includes(TQ.m))TQ.m=thg.includes(nay)?nay:thg[thg.length-1];
+  const m=TQ.m,[y,mo]=m.split("-").map(Number),n=new Date(y,mo,0).getDate(),lech=(new Date(y,mo-1,1).getDay()+6)%7,i0=thg.indexOf(m),hom=iso(HOM);
+  const vtCua=t=>((L.nhanVien||[]).find(x=>norm(x.ten)===norm(t))||{}).viTri||"";
+  const cho={},maCho=new Set();
+  for(const r of C.choDuyet)if(r.loai==="nghi"&&(!BP||vtCua(r.ten)===BP))for(let d=tuIso(r.tu);iso(d)<=r.den;d=congNgay(d,1)){const k=iso(d);if(k.slice(0,7)===m){(cho[k]=cho[k]||[]).push(r);maCho.add(r.ma)}}
+  const nguoi=new Set();let soNgay=0,thieuN=0,dong={k:"",n:0},o="",ct="";
+  for(let i=1;i<=n;i++){const k=m+"-"+String(i).padStart(2,"0"),ds=nghiLoc(tuIso(k)),co=ds.filter(x=>soNgayK(x.kieu)>0),ch=cho[k]||[];
+    for(const x of co){nguoi.add(norm(x.ten));soNgay+=soNgayK(x.kieu)}
+    const thieu=((L.nhanSu||{})[k]||[]).some(x=>(!BP||x[0]===BP)&&x[2]<x[3]);if(thieu)thieuN++;
+    if(co.length>dong.n)dong={k,n:co.length};
+    o+=`<button type="button" class="tq-c${thieu?" thieu":""}${k===hom?" tod":""}${k===TQ.ngay?" sel":""}" data-tq="${k}"><b>${i}</b>${oLe(k)}${co.length?`<small>${co.length} người</small>`:""}<span class="tq-d">${"<i class=\"ok\"></i>".repeat(Math.min(co.length,4))}${"<i class=\"cho\"></i>".repeat(Math.min(ch.length,3))}</span></button>`;
+    if(k===TQ.ngay){const tr=ds.filter(x=>!soNgayK(x.kieu));
+      ct=`<div class="tq-ct"><b>${THU[tuIso(k).getDay()]} ${dm(k)}</b>${thieu?` <span class="pill warn">thiếu người</span>`:""}
+        <div class="chips">${co.length?co.map(chipNghi).join(""):`<span class="dk-note">Không ai có đơn nghỉ đã duyệt.</span>`}</div>
+        ${ch.length?`<div class="tq-cho">Chờ duyệt: ${ch.map(r=>`<b>${esc(r.ten)}</b> <small>${esc(kieuNgan(r.kieu))}</small>`).join(", ")}</div>`:""}
+        ${tr.length?`<small class="dk-note">Nghỉ trực: ${tr.map(x=>esc(hoaTen(x.ten))).join(", ")}</small>`:""}</div>`}}
+  return `<div class="dk-card tq"><h3>Tổng quan nghỉ · Tháng ${mo}/${y}${BP?` <small class="dk-vt">${esc(BP)}</small>`:""}<span class="wk-nav"><button type="button" data-tqm="-1"${i0<=0?" disabled":""} aria-label="Tháng trước">‹</button><button type="button" data-tqm="1"${i0>=thg.length-1?" disabled":""} aria-label="Tháng sau">›</button></span></h3>
+    <div class="tq-the"><div><b>${nguoi.size}</b><small>người có ngày nghỉ</small></div><div><b>${soVN(soNgay)}</b><small>ngày nghỉ (đã duyệt)</small></div>
+      <div class="${maCho.size?"cho":""}"><b>${maCho.size}</b><small>đơn chờ duyệt</small></div><div class="${thieuN?"thieu":""}"><b>${thieuN}</b><small>ngày thiếu người${dong.n?` · đông nhất ${dm(dong.k)}: ${dong.n} người`:""}</small></div></div>
+    <div class="tq-g">${["T2","T3","T4","T5","T6","T7","CN"].map(x=>`<span class="cal-w">${x}</span>`).join("")}${"<span></span>".repeat(lech)}${o}</div>${ct}
+    <p class="dk-note"><i class="tq-i ok"></i> đã duyệt · <i class="tq-i cho"></i> chờ duyệt · viền đỏ = thiếu người theo định mức · bấm 1 ngày để xem ai nghỉ. Số liệu tính đơn đã duyệt, sáng/chiều = ½ ngày, không tính nghỉ trực tự động. Lọc theo <b>Bộ phận</b> ở thanh trên.</p></div>`;
+}
 /* Thống kê gọn (màu trên lịch thay cho danh sách ngày) */
 function oThongKe(){
   if(!S.nghiNam)return `<span class="dk-note">Đang tải thống kê…</span>`;
@@ -761,7 +864,7 @@ function oThongKe(){
   const thg=[...new Set([iso(HOM).slice(0,7)].concat(NG?[NG.slice(0,7)]:[]))].sort();
   const o=thg.map(m=>`<span class="tk-o"><span class="sw" style="background:${MAU_LOAI.thang}"></span>Phép tháng T${+m.slice(5)}: ${tong(ds.filter(x=>x.ngay.slice(0,7)===m&&LOAI_TK(x.kieu)==="thang"))}</span>`);
   o.push(`<span class="tk-o"><span class="sw" style="background:${MAU_LOAI.nam}"></span>Phép năm ${nam}: ${tong(ds.filter(x=>LOAI_TK(x.kieu)==="nam"))}</span>`);
-  for(const k of ["om","conom","hoc","ct","khac"]){const a=ds.filter(x=>LOAI_TK(x.kieu)===k);if(a.length)o.push(`<span class="tk-o"><span class="sw" style="background:${MAU_LOAI[k]}"></span>${TEN_TK[k]} ${nam}: ${tong(a)}</span>`)}
+  for(const k of ["om","conom","db","ts","hoc","ct","khac"]){const a=ds.filter(x=>LOAI_TK(x.kieu)===k);if(a.length)o.push(`<span class="tk-o"><span class="sw" style="background:${MAU_LOAI[k]}"></span>${TEN_TK[k]} ${nam}: ${tong(a)}</span>`)}
   return o.join("")+`<span class="dk-note tk-n">Sáng/chiều tính ½ ngày · phép ốm, con ốm tính riêng · T10–T11 (lịch cũ) quy về phép tháng</span>`;
 }
 function xemTruoc(){veLichChon();veNgay();if($("dk-tk"))$("dk-tk").innerHTML=oThongKe()}
@@ -799,10 +902,11 @@ function veDK(){
       :`<b>${esc(r.nguoi)}</b> nghỉ – nhờ bạn làm thay ở <b>${esc(r.viTri)}</b> (${esc(r.buoi.toLowerCase())}) ${r.ngays.map(thuDm).join(", ")}`}${r.note?`<small>${esc(r.note)}</small>`:""}</div>
       <span class="dk-act"><button class="btn primary" data-tl="${esc(r.ma)}" data-y="1"${dkBan?" disabled":""}>Đồng ý</button><button class="btn" data-tl="${esc(r.ma)}"${dkBan?" disabled":""}>Từ chối</button></span></div>`).join("")}</div>`;
   /* Lãnh đạo duyệt: chỉ đơn thật sự chờ lãnh đạo; đề nghị đổi trực còn chờ nhân viên xác nhận để riêng */
+  if(S.laLD)h+=oTongQuan(C);
   if(S.laLD){
     const cd=C.choDuyet.filter(r=>r.loai==="nghi"||r.tt==="Chờ duyệt"),cx=C.choDuyet.filter(r=>!(r.loai==="nghi"||r.tt==="Chờ duyệt"));
     h+=`<div class="dk-card${cd.length?" hl":""}"><h3>Chờ lãnh đạo duyệt (${cd.length})</h3>${cd.length?cd.map(r=>`<div class="dk-it"><div>${r.loai==="nghi"
-      ?`<b>${esc(r.ten)}</b> · ${esc(r.kieu)} · ${khoang(r.tu,r.den)} ${pill(r.tt)}${r.thay?` · làm thay: ${esc(r.thay)}`:""}${r.ghiChu?`<small>Ghi chú: ${esc(r.ghiChu)}</small>`:""}`
+      ?`<b>${esc(r.ten)}</b> · ${esc(r.kieu)}${maHRM(r.kieu)?` <small class="ma">${maHRM(r.kieu)}</small>`:""} · ${khoang(r.tu,r.den)} ${pill(r.tt)}${r.luc?` <small class="luc">gửi ${esc(r.luc)}</small>`:""}${r.thay?` · làm thay: ${esc(r.thay)}`:""}${r.ghiChu?`<small>Ghi chú: ${esc(r.ghiChu)}</small>`:""}`
       :`<b>${esc(r.nguoi)}</b> → <b>${esc(r.nhan)}</b> · ${esc(r.vai)} ${thuDm(r.ngay)}${r.ngayDoi?` (đổi lấy ${thuDm(r.ngayDoi)})`:""} ${pill(r.tt)}`}${r.note?`<small>${esc(r.note)}</small>`:""}
       <input class="ly" data-ly="${esc(r.ma)}" maxlength="200" placeholder="Lý do (nếu không duyệt)"></div>
       <span class="dk-act"><button class="btn primary" data-dy="${esc(r.ma)}" data-y="1"${dkBan?" disabled":""}>Duyệt</button><button class="btn" data-dy="${esc(r.ma)}"${dkBan?" disabled":""}>Không duyệt</button></span></div>`).join(""):`<p class="dk-note">Không có đơn nào chờ duyệt.</p>`}</div>`;
@@ -830,9 +934,16 @@ function veDK(){
       <p class="dk-note">iPhone/Mac: bấm nút dưới → "Đăng ký". Google Calendar: mở calendar.google.com trên máy tính → "Lịch khác" (+) → "Từ URL" → dán đường dẫn (điện thoại Android tự đồng bộ theo tài khoản Google). Lịch tự cập nhật vài giờ một lần. Đường dẫn là của riêng bạn – không gửi người khác.</p>
       <input class="ics-url" id="ics-url" readonly value="${esc(u)}"><div class="ng-b"><a class="btn primary" href="${esc(u.replace(/^https:/,"webcal:"))}">Mở bằng iPhone / Mac</a><button type="button" class="btn" id="ics-cp">Sao chép đường dẫn</button></div></details>`}
   /* Đơn của tôi */
-  const ds=C.don.map(r=>({d:r.tu,h:`<div>${esc(r.kieu)} · ${khoang(r.tu,r.den)} ${pill(r.tt)}${r.thay?` · làm thay: ${esc(r.thay)}`:""}${r.note?`<small>${esc(r.note)}</small>`:""}</div>`,huy:r.huy&&r.ma}))
-    .concat(C.doi.map(r=>({d:r.ngay,h:`<div>${esc(r.vai)} ${thuDm(r.ngay)} → ${esc(r.nhan||"cả khoa")}${r.ngayDoi?` (đổi lấy ${thuDm(r.ngayDoi)})`:""} ${pill(r.tt)}${r.note?`<small>${esc(r.note)}</small>`:""}</div>`,huy:r.huy&&r.ma}))).sort((a,b)=>b.d.localeCompare(a.d));
-  h+=`<div class="dk-card"><h3>Đơn của tôi</h3>${ds.length?ds.map(x=>`<div class="dk-it">${x.h}${x.huy?`<span class="dk-act"><button class="btn" data-huy="${esc(x.huy)}"${dkBan?" disabled":""}>Huỷ</button></span>`:""}</div>`).join(""):`<p class="dk-note">Chưa có đơn nào.</p>`}</div>`;
+  const nhomTT=t=>/^(Chờ|Đang)/.test(t)?"cho":/^(Đã duyệt|Đã áp dụng|)$/.test(t)?"duyet":"khac";
+  const soNgDon=r=>{let n=0;for(let d=tuIso(r.tu);iso(d)<=r.den;d=congNgay(d,1))n+=SO_NGAY(r.kieu);return n};
+  const ds=C.don.map(r=>({d:r.tu,g:nhomTT(r.tt),n:/truc|di hoc|cong tac/.test(norm(r.kieu))?0:soNgDon(r),h:`<div>${esc(r.kieu)}${maHRM(r.kieu)?` <small class="ma">${maHRM(r.kieu)}</small>`:""} · ${khoang(r.tu,r.den)} · ${soVN(soNgDon(r))} ngày ${pill(r.tt)}${r.thay?` · làm thay: ${esc(r.thay)}`:""}${r.luc?`<small class="luc">Gửi lúc ${esc(r.luc)}</small>`:""}${r.note?`<small>${esc(r.note)}</small>`:""}</div>`,huy:r.huy&&r.ma}))
+    .concat(C.doi.map(r=>({d:r.ngay,g:nhomTT(r.tt),n:0,h:`<div>${esc(r.vai)} ${thuDm(r.ngay)} → ${esc(r.nhan||"cả khoa")}${r.ngayDoi?` (đổi lấy ${thuDm(r.ngayDoi)})`:""} ${pill(r.tt)}${r.note?`<small>${esc(r.note)}</small>`:""}</div>`,huy:r.huy&&r.ma}))).sort((a,b)=>b.d.localeCompare(a.d));
+  const dem={"":ds.length,cho:0,duyet:0,khac:0};for(const x of ds)dem[x.g]++;
+  const loc=ds.filter(x=>!DL||x.g===DL),ngDuyet=ds.filter(x=>x.g==="duyet").reduce((s,x)=>s+x.n,0);
+  h+=`<div class="dk-card"><h3>Đơn của tôi <small class="dk-vt">từ 31 ngày trước</small></h3>
+    <div class="dl-loc">${[["","Tất cả"],["cho","Chờ duyệt"],["duyet","Đã duyệt"],["khac","Từ chối / huỷ"]].map(([v,t])=>`<button type="button" class="chip${DL===v?" on":""}" data-dl="${v}"${dem[v]||!v?"":" disabled"}>${t} <small>${dem[v]}</small></button>`).join("")}</div>
+    ${ds.length?`<p class="dk-note dl-tong">Đã duyệt: <b>${soVN(ngDuyet)} ngày nghỉ</b> (sáng/chiều = ½; không tính nghỉ trực, đi học, công tác)${dem.cho?` · <b>${dem.cho}</b> đơn đang chờ`:""}</p>`:""}
+    ${loc.length?loc.map(x=>`<div class="dk-it">${x.h}${x.huy?`<span class="dk-act"><button class="btn" data-huy="${esc(x.huy)}"${dkBan?" disabled":""}>Huỷ</button></span>`:""}</div>`).join(""):`<p class="dk-note">${ds.length?"Không có đơn ở mục này.":"Chưa có đơn nào."}</p>`}</div>`;
   h+=`</div></section>`;
   el.innerHTML=h;
   /* sự kiện */
@@ -852,6 +963,9 @@ function veDK(){
     chay("guiDoiTruc",{ngay,vai,nguoiNhan:nhan==="*"?"":nhan,ngayDoi:nhan==="*"?"":doi},{truoc:()=>{S.cuaToi.doi.push({ma:"",ngay,vai:(S.cuaToi.truc.find(t=>t.ngay===ngay&&t.vai===vai)||{}).ten||"",nhan:nhan==="*"?"":nhan,ngayDoi:doi,tt:"Đang gửi…",huy:false});Object.assign(F,{ca:"",nhan:"",doi:""})}})};
   if($("ics-cp"))$("ics-cp").onclick=()=>{const i=$("ics-url");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}$("ics-cp").textContent="Đã sao chép ✓"};
   ganPhanTruc();
+  el.querySelectorAll("[data-tqm]").forEach(b=>b.onclick=()=>{const thg=[...new Set(Object.keys(L.nhanSu||{}).concat(Object.keys(L.nghi||{})).map(k=>k.slice(0,7)))].sort();TQ.m=thg[thg.indexOf(TQ.m)+ +b.dataset.tqm]||TQ.m;TQ.ngay="";veDK()});
+  el.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>{TQ.ngay=TQ.ngay===b.dataset.tq?"":b.dataset.tq;veDK()});
+  el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{DL=b.dataset.dl;veDK()});
   el.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>chay("traLoi",{ma:b.dataset.tl,dongY:!!b.dataset.y},{truoc:()=>{S.cuaToi.choToi=S.cuaToi.choToi.filter(r=>r.ma!==b.dataset.tl)}}));
   el.querySelectorAll("[data-dy]").forEach(b=>b.onclick=()=>{const o=el.querySelector(`[data-ly="${b.dataset.dy}"]`),gc=b.dataset.y?"":(o?o.value.trim():"");chay("duyet",{ma:b.dataset.dy,dongY:!!b.dataset.y,ghiChu:gc},{truoc:()=>{S.cuaToi.choDuyet=S.cuaToi.choDuyet.filter(r=>r.ma!==b.dataset.dy)}})});
   el.querySelectorAll("[data-huy]").forEach(b=>b.onclick=()=>{if(!b.dataset.chac){b.dataset.chac=1;const t=b.textContent;b.textContent="Bấm lần nữa để huỷ";b.classList.add("primary");setTimeout(()=>{if(b.isConnected){delete b.dataset.chac;b.textContent=t;b.classList.remove("primary")}},4000);return}chay("huy",{ma:b.dataset.huy},{truoc:()=>{for(const r of S.cuaToi.don.concat(S.cuaToi.doi))if(r.ma===b.dataset.huy){r.tt="Đang huỷ…";r.huy=false}S.cuaToi.choDuyet=S.cuaToi.choDuyet.filter(r=>r.ma!==b.dataset.huy)}})});
