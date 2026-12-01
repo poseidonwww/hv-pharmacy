@@ -600,6 +600,26 @@ const HANH_DONG_ = {
     CacheService.getScriptCache().remove('ds-ma');
     return { thongBao: 'Đã đổi mã. Lần sau đăng nhập bằng mã mới.' };
   },
+  /* Lãnh đạo: danh sách lần đổi mã gần nhất (cột Ghi chú) – KHÔNG trả mã (01/12/2026) */
+  dsMa: (ai) => {
+    if (!ai.laLD) throw new Error('Chỉ lãnh đạo khoa');
+    return { dsMa: bangMa_().getDataRange().getValues().slice(1).filter(r => String(r[0]).trim())
+      .map(r => ({ ten: String(r[0]).trim(), laLD: nn_(r[2]) === nn_(LANH_DAO), ghiChu: String(r[3] || '').trim() })) };
+  },
+  /* Lãnh đạo đặt lại mã cho người khác (vd về mã nhân viên ban đầu); người đó đăng nhập rồi tự "Đổi mã". Mã không ghi vào nhật ký. */
+  datLaiMa: (ai, b) => {
+    if (!ai.laLD) throw new Error('Chỉ lãnh đạo khoa được đặt lại mã');
+    const ten = String(b.nv || '').trim(), moi = String(b.maMoi || '').trim();
+    if (!/^[0-9A-Za-z]{4,20}$/.test(moi)) throw new Error('Mã mới gồm 4–20 chữ số hoặc chữ cái không dấu');
+    if (nn_(ten) === nn_(ai.ten)) throw new Error('Mã của mình: dùng nút "Đổi mã"');
+    const sh = bangMa_(), v = sh.getDataRange().getValues();
+    const i = v.findIndex((r, j) => j > 0 && nn_(r[0]) === nn_(ten));
+    if (i < 0) throw new Error('Không tìm thấy ' + ten + ' trong bảng mã');
+    sh.getRange(i + 1, 2).setNumberFormat('@').setValue(moi);
+    sh.getRange(i + 1, 4).setValue('Lãnh đạo ' + ai.ten + ' đặt lại mã ' + Utilities.formatDate(new Date(), TZ_VN, 'dd/MM/yyyy HH:mm'));
+    const c = CacheService.getScriptCache(); c.remove('ds-ma'); c.remove('sai-ma-' + nn_(ten));
+    return { thongBao: 'Đã đặt lại mã cho ' + String(v[i][0]).trim() + '. Báo người đó đăng nhập bằng mã này rồi bấm "Đổi mã".' };
+  },
   cuaToi: (ai) => ({ cuaToi: cuaToi_(ai) }),
   thongKe: (ai) => ({ nghiNam: nghiNam_(ai.ten) }),
   /* Đăng ký nghỉ CỦA BẢN THÂN, chọn từng ngày (nhiều ngày 1 lần) – mỗi ngày 1 đơn riêng (duyệt/huỷ riêng) */
@@ -895,8 +915,8 @@ function doPost(e) {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}'), f = HANH_DONG_[b.hd];
     if (!f) throw new Error('Thao tác không hợp lệ');
     const ai = xacThuc_(b.ten, b.maCN != null ? b.maCN : b.ma);   /* maCN = mã đăng nhập; ma = mã phiếu (duyệt, huỷ, trả lời) */
-    if (b.hd === 'dangNhap' || b.hd === 'cuaToi' || b.hd === 'thongKe') out = Object.assign({ ok: true, ten: ai.ten, laLD: ai.laLD }, f(ai, b));
-    else if (b.hd === 'doiMa') {
+    if (b.hd === 'dangNhap' || b.hd === 'cuaToi' || b.hd === 'thongKe' || b.hd === 'dsMa') out = Object.assign({ ok: true, ten: ai.ten, laLD: ai.laLD }, f(ai, b));
+    else if (b.hd === 'doiMa' || b.hd === 'datLaiMa') {
       const lock = LockService.getScriptLock(); lock.waitLock(25000);
       try { out = Object.assign({ ok: true, ten: ai.ten, laLD: ai.laLD }, f(ai, b)); } finally { lock.releaseLock(); }
     } else {
