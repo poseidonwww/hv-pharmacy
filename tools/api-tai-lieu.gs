@@ -635,6 +635,25 @@ const HANH_DONG_ = {
     const c = CacheService.getScriptCache(); c.remove('ds-ma'); c.remove('sai-ma-' + nn_(ten));
     return { thongBao: 'Đã đặt lại mã cho ' + String(v[i][0]).trim() + '. Báo người đó đăng nhập bằng mã này rồi bấm "Đổi mã".' };
   },
+  /* Tự điền ô ca nhà thuốc còn trống (ai cũng được, 18/12/2026) – miễn không mâu thuẫn: ô chưa có người khác,
+     không nghỉ buổi đó, không làm bộ phận gốc thiếu định mức mới. vai: 'nt1' | 'nt2' | ['nt1','nt2'] */
+  nhanCaNT: (ai, b) => {
+    const ngay = String(b.ngay || ''), vs = (Array.isArray(b.vai) ? b.vai : [b.vai]).map(String).filter((v, i, a) => NT_[v] && a.indexOf(v) === i);
+    if (!/^\d{4}-\d\d-\d\d$/.test(ngay) || !vs.length) throw new Error('Chọn ngày và ca nhà thuốc');
+    if (ngay < homNay_()) throw new Error('Không điền được ngày đã qua');
+    const T = thangCuaNgay_(ngay), me = T.nv.find(x => nn_(x.ten) === nn_(ai.ten));
+    if (!me) throw new Error(ai.ten + ' không có trong danh sách nhân viên tháng này');
+    const t = T.truc[ngay] || {}, g = { truc: {} }, loi = []; g.truc[ngay] = Object.assign({}, t);
+    for (const v of vs) { const cu = t[v]; if (cu && nn_(cu) !== nn_(me.ten)) loi.push(VAI_TRUC[v][0] + ' ngày ' + dmy_(ngay).slice(0, 5) + ' đã có ' + cu); g.truc[ngay][v] = me.ten; }
+    if (!loi.length) for (const v of vs) loi.push(...loiTruc_(T, me.ten, v, ngay, g));
+    if (loi.length) throw new Error(loi.join('; '));
+    const th = thieuMoi_(T, [ngay], g, null);
+    if (th.length) throw new Error('Nếu bạn làm ca này thì thiếu người: ' + moTaThieu_(th) + ' – nhờ lãnh đạo xếp');
+    const moi = vs.filter(v => nn_(t[v]) !== nn_(me.ten));
+    for (const v of moi) ghiTruc_(T, ngay, v, me.ten);
+    if (moi.length) nhatKy_(T, ai.ten, 'Tự điền ca nhà thuốc', moi.map(v => VAI_TRUC[v][0]).join(', ') + ' ' + dmy_(ngay));
+    return { thongBao: moi.length ? 'Đã ghi bạn vào ' + moi.map(v => VAI_TRUC[v][0].toLowerCase()).join(' và ') + ' ngày ' + dmy_(ngay).slice(0, 5) + '.' : 'Bạn đã có ca này.' };
+  },
   cuaToi: (ai) => ({ cuaToi: cuaToi_(ai) }),
   thongKe: (ai) => ({ nghiNam: nghiNam_(ai.ten) }),
   /* Đăng ký nghỉ CỦA BẢN THÂN, chọn từng ngày (nhiều ngày 1 lần) – mỗi ngày 1 đơn riêng (duyệt/huỷ riêng) */
