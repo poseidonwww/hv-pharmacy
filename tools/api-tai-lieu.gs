@@ -263,14 +263,16 @@ function docNghiTongHop_(rows, c, nghi, chuNghi) {
 /* Loại nghỉ (26/11/2026): mặc định "Phép tháng" cả ngày; mỗi loại chọn được buổi: cả ngày / (sáng) / (chiều).
    "Phép khác" phải ghi nội dung (cột Ghi chú). Các kiểu cũ (Nghỉ sáng/chiều/phép năm/phép ốm) vẫn đọc được. */
 const LOAI_NGHI = ['Phép tháng', 'Phép năm', 'Phép ốm', 'Phép con ốm', 'Ma chay, hiếu hỉ', 'Thai sản', 'Đi học', 'Công tác', 'Phép khác'];   /* khớp ký hiệu chấm công HRM: P F O CO DB TS (30/11/2026) */
-const KIEU_NGHI = [].concat(...LOAI_NGHI.map(l => [l, l + ' (sáng)', l + ' (chiều)']), ['Nghỉ trực cả ngày', 'Nghỉ trực sáng', 'Nghỉ trực chiều']);
+/* "Không nghỉ trực" (18/12/2026): người sau trực vẫn đi làm → bỏ nghỉ trực tự động ngày đó (không vắng buổi nào, không cần duyệt) */
+const KNT = 'Không nghỉ trực', laKNT_ = k => boDau_(k).trim() === 'khong nghi truc';
+const KIEU_NGHI = [].concat(...LOAI_NGHI.map(l => [l, l + ' (sáng)', l + ' (chiều)']), ['Nghỉ trực cả ngày', 'Nghỉ trực sáng', 'Nghỉ trực chiều', KNT]);
 const KIEU_CU = ['Nghỉ sáng', 'Nghỉ chiều', 'Nghỉ phép năm', 'Nghỉ phép ốm'];
 const VAI_TRUC = { cp: ['Trực cấp phát', 'truc cap phat'], kho: ['Trực kho', 'truc kho'], kem: ['Kèm buổi trưa', 'kem'] };
 const LANH_DAO = 'Lãnh đạo';
 const nn_ = s => boDau_(s).replace(/\s+/g, ' ').trim();
 const dmy_ = k => k ? k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) : '';
 const homNay_ = () => Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd');
-function buoiCua_(k) { const t = boDau_(k); return /sang/.test(t) ? ['S'] : /chieu/.test(t) ? ['C'] : ['S', 'C']; }
+function buoiCua_(k) { const t = boDau_(k); return laKNT_(k) ? [] : /sang/.test(t) ? ['S'] : /chieu/.test(t) ? ['C'] : ['S', 'C']; }
 function isoCua_(v, tz) {
   if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
   const m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/) || String(v || '').match(/^(\d{4})-(\d\d)-(\d\d)$/);
@@ -376,9 +378,10 @@ function cacThang_() { const o = []; for (const c of baThang_()) { const T = tai
 /* ---- Tính nhân sự ---- g = giả định: { dk:[đơn thêm], bo:{mã đơn nghỉ bỏ qua}, lt:[làm thay thêm], boLt:{mã}, truc:{ngày:{cp,kho,kem}} } */
 function trucNgay_(T, k, g) { return (g && g.truc && g.truc[k]) || T.truc[k] || {}; }
 function kieuNghi_(T, ten, k, g) {
-  const n = nn_(ten);
+  const n = nn_(ten); let bo = false;
   for (const r of T.dk.concat(g && g.dk || []))
-    if (dkHL_(r) && !(g && g.bo && g.bo[r.ma]) && nn_(r.ten) === n && r.kieu && r.tu <= k && k <= r.den) return r.kieu;
+    if (dkHL_(r) && !(g && g.bo && g.bo[r.ma]) && nn_(r.ten) === n && r.kieu && r.tu <= k && k <= r.den) { if (laKNT_(r.kieu)) bo = true; else return r.kieu; }
+  if (bo) return '';
   const t = trucNgay_(T, congNgay_(k, -1), g);
   return (nn_(t.cp) === n || nn_(t.kho) === n) ? 'Nghỉ trực cả ngày' : '';
 }
@@ -440,7 +443,7 @@ function nghiTuT_(T, c, nghi, chuNghi) {
     if (chuNghi[k] && !cuaThang) continue;
     const ds = [];
     for (const x of T.nv) {
-      const n = nn_(x.ten), dk = T.dk.filter(r => dkHL_(r) && nn_(r.ten) === n && r.kieu && r.tu <= k && k <= r.den).map(r => r.kieu);
+      const n = nn_(x.ten), dk = T.dk.filter(r => dkHL_(r) && nn_(r.ten) === n && r.kieu && r.tu <= k && k <= r.den && !laKNT_(r.kieu)).map(r => r.kieu);
       const kieu = dk.length ? dk.join(' + ') : kieuNghi_(T, x.ten, k, null);
       if (kieu) ds.push({ ten: x.ten, viTri: x.viTri, kieu: kieuCongKhai_(kieu) });
     }
@@ -751,6 +754,14 @@ function nghiMotNgay_(ai, k, kieu, b) {
   const T = thangCuaNgay_(k), nv = T.nv.find(x => nn_(x.ten) === nn_(ai.ten));
   if (!nv) throw new Error(ai.ten + ' không có trong danh sách "Nhân viên khoa"');
   if (/^Phép khác/.test(kieu) && !String(b.ghiChu || '').trim()) throw new Error('"Phép khác" cần ghi rõ loại phép');
+  if (laKNT_(kieu)) {
+    const t = trucNgay_(T, congNgay_(k, -1), null);
+    if (nn_(t.cp) !== nn_(nv.ten) && nn_(t.kho) !== nn_(nv.ten)) throw new Error('hôm trước không trực cấp phát/trực kho – không có nghỉ trực để bỏ');
+    if (T.dk.some(r => nn_(r.ten) === nn_(nv.ten) && /^(|Đã duyệt)$/.test(r.tt) && r.tu <= k && k <= r.den && laKNT_(r.kieu))) throw new Error('đã ghi đi làm (không nghỉ trực) ngày này');
+    const don = { tu: k, den: k, ten: nv.ten, kieu: KNT, ghiChu: String(b.ghiChu || '').slice(0, 200), tt: 'Đã duyệt', ma: maDon_('N'), note: 'Đi làm, bỏ nghỉ trực tự động' };
+    ghiDon_(T, don); nhatKy_(T, ai.ten, 'Không nghỉ trực', don.ma + ' · ' + nv.ten + ' ' + dmy_(k));
+    return 'đã ghi đi làm (bỏ nghỉ trực tự động)';
+  }
   const bu0 = buoiCua_(kieu);
   const trung = T.dk.find(r => nn_(r.ten) === nn_(nv.ten) && /^(|Đã duyệt|Chờ duyệt|Chờ người làm thay)$/.test(r.tt) && r.tu <= k && k <= r.den && buoiCua_(r.kieu).some(x => bu0.indexOf(x) >= 0));
   if (trung) throw new Error('đã có đơn "' + trung.kieu + '" ngày này');
