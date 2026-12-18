@@ -70,6 +70,7 @@ em.le{display:inline-block;font-style:normal;font-size:11px;font-weight:700;colo
 .dk .cd em.lt{position:absolute;top:2px;left:4px;font-style:normal;font-size:9.5px;font-weight:800;color:color-mix(in srgb,var(--ink) 75%,transparent)}
 .dk .cd.le b{color:var(--accent)}
 /* phân trực gợi ý */
+.nt-c{display:block;color:var(--accent);font-weight:700;font-size:var(--fs-xs)}
 .pt-bang{width:100%;border-collapse:collapse;font-size:var(--fs-sm);margin-top:10px}
 .pt-bang th,.pt-bang td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .pt-bang td.giu{color:var(--muted)}.pt-bang td.moi{font-weight:700;color:var(--brand)}.pt-bang td.thieu{color:var(--accent);font-weight:700}
@@ -432,6 +433,12 @@ function setLich(lich){
 }
 /* tô sáng tên người đang chọn trong ô */
 const coToi=v=>me&&new RegExp("(^|[^a-z])"+me.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z])").test(norm(v));
+/* Nhà thuốc 2 ca: ca 1 ≈ sáng, ca 2 ≈ chiều. Ô ca trống hoặc người làm ca đang nghỉ buổi đó → báo đỏ */
+const caNT=v=>{const t=norm(v.nhans.join(" "));return /nha thuoc \(ca 1\)/.test(t)?"S":/nha thuoc \(ca 2\)/.test(t)?"C":""};
+const vangBuoi=(d,ten)=>{const o={};for(const n of nghiNgay(d))if(norm(n.ten)===norm(ten))for(const p of String(n.kieu).split(/\s*\+\s*/))for(const b of buoiCua(p))o[b]=1;return o};
+function canhNT(d,v,val){const b=caNT(v);if(!b||+d<+HOM)return "";
+  if(!String(val||"").trim())return `<small class="nt-c">trống ca</small>`;
+  return String(val).split(/\s*[,;+]\s*/).some(p=>vangBuoi(d,p.replace(/\(.*?\)/g,"").trim())[b])?`<small class="nt-c">đang nghỉ – cần người thay</small>`:""}
 const oTen=v=>{const s=esc(hoaTen(String(v)));return coToi(v)?`<mark class="me">${s}</mark>`:s};
 
 const gt=(x,v)=>x?v.nhans.map(n=>x[n]).filter(Boolean).join(", "):"";
@@ -484,9 +491,9 @@ const vaiHien=v=>!BP||v.key||(BP_VAI[BP]&&BP_VAI[BP].test(norm(v.nhans.join(" ")
 const nghiLoc=d=>nghiNgay(d).filter(n=>!BP||n.viTri===BP);
 function theNgay(d,nhanDe){
   const k=iso(d), x=(L.ngay||{})[k], la=+d===+HOM;
-  const ds=VAI.filter(v=>gt(x,v)&&vaiHien(v));
+  const ds=VAI.filter(v=>(gt(x,v)||(caNT(v)&&(L.nhanSu||{})[k]))&&vaiHien(v));
   return `<article class="day${la?" today":""}"><header><b>${nhanDe||THU[d.getDay()]}${oLe(k)}</b><span>${THU[d.getDay()]} · ${ddmm(d)}/${d.getFullYear()}</span></header>`
-   +(ds.length?`<ul class="roles">${ds.map(v=>`<li class="${v.key?"key":""}"><span class="r">${esc(v.ten)}</span><span class="p">${oTen(gt(x,v))}</span></li>`).join("")}</ul>`
+   +(ds.length?`<ul class="roles">${ds.map(v=>`<li class="${v.key?"key":""}"><span class="r">${esc(v.ten)}</span><span class="p">${oTen(gt(x,v))}${canhNT(d,v,gt(x,v))}</span></li>`).join("")}</ul>`
      :`<div class="empty-day">Chưa có lịch cho ngày này.</div>`)
    +oLamThay(k)+(()=>{const n=nghiLoc(d);return n.length?`<div class="off"><b class="h">Nghỉ (${n.length})</b><div class="chips">${n.map(chipNghi).join("")}</div></div>`:""})()+oNhanSu(k,0,!!nhanDe)+`</article>`;
 }
@@ -583,12 +590,12 @@ function htmlTuan(){
   let h="";
   const ngay7=[...Array(7)].map((_,i)=>congNgay(tuan,i));
   const x7=ngay7.map(d=>(L.ngay||{})[iso(d)]||{});
-  const dong=VAI.filter(v=>x7.some(x=>gt(x,v))&&vaiHien(v));
+  const dong=VAI.filter(v=>(x7.some(x=>gt(x,v))||(caNT(v)&&ngay7.some(d=>(L.nhanSu||{})[iso(d)])))&&vaiHien(v));
   const laTuanNay=+tuan===+dauTuan(HOM);
   h+=`<section class="blk" id="s-tuan"><div class="wrap"><h2>Lịch theo tuần <small>${ddmm(ngay7[0])} – ${ddmm(ngay7[6])}/${ngay7[6].getFullYear()}${laTuanNay?" · tuần này":""}</small>
       <span class="wk-nav no-print"><button id="wk-prev"${ngay7[0]<=dau?" disabled":""}>← Tuần trước</button><button id="wk-now"${laTuanNay?" disabled":""}>Tuần này</button><button id="wk-next"${ngay7[6]>=cuoi?" disabled":""}>Tuần sau →</button><button id="wk-print">In</button><button id="wk-xl" title="Tải lịch tuần này dạng Excel (.xlsx)">Excel</button></span></h2>`;
   h+=`<div class="wk-wrap"><table class="wk"><thead><tr><th>Vị trí</th>${ngay7.map(d=>`<th class="${+d===+HOM?"tod":(d.getDay()%6===0?"wkend":"")}">${THU[d.getDay()]}<small>${ddmm(d)}</small>${oLe(iso(d))}</th>`).join("")}</tr></thead><tbody>`
-    +(dong.length?dong.map(v=>`<tr class="${v.key?"key":""}${me&&x7.some(x=>coToi(gt(x,v)))?" toi":""}"><th>${esc(v.ten)}</th>${x7.map((x,i)=>`<td class="${+ngay7[i]===+HOM?"tod":(ngay7[i].getDay()%6===0?"wkend":"")}">${gt(x,v)?oTen(gt(x,v)):""}</td>`).join("")}</tr>`).join("")
+    +(dong.length?dong.map(v=>`<tr class="${v.key?"key":""}${me&&x7.some(x=>coToi(gt(x,v)))?" toi":""}"><th>${esc(v.ten)}</th>${x7.map((x,i)=>`<td class="${+ngay7[i]===+HOM?"tod":(ngay7[i].getDay()%6===0?"wkend":"")}">${gt(x,v)?oTen(gt(x,v)):""}${(L.nhanSu||{})[iso(ngay7[i])]?canhNT(ngay7[i],v,gt(x,v)):""}</td>`).join("")}</tr>`).join("")
       :`<tr><td colspan="8" class="empty-day">Chưa có lịch cho tuần này.</td></tr>`)
     +(ngay7.some(d=>nghiLoc(d).length)?`<tr class="offrow"><th>Nghỉ</th>${ngay7.map(d=>`<td class="${+d===+HOM?"tod":(d.getDay()%6===0?"wkend":"")}">${nghiLoc(d).map(chipNghi).join("")}</td>`).join("")}</tr>`:"")
     +(ngay7.some(d=>(L.nhanSu||{})[iso(d)])?`<tr class="offrow"><th>Nhân sự</th>${ngay7.map(d=>`<td class="${+d===+HOM?"tod":(d.getDay()%6===0?"wkend":"")}">${oNhanSu(iso(d),1)}</td>`).join("")}</tr>`:"")
@@ -710,7 +717,7 @@ const pill=t=>`<span class="pill ${/^(Đã duyệt|Đã áp dụng)$/.test(t)?"o
 /* Vai trực của 1 người trong lưới công khai (để chọn ca đổi lại) */
 function trucCua(ten){
   const o=[],hom=iso(HOM);
-  for(const k of Object.keys(L.ngay||{}).sort()){if(k<hom)continue;for(const [nhan,v] of Object.entries(L.ngay[k])){const t=norm(nhan);if(!/truc cap phat|truc kho|kem/.test(t))continue;if(String(v).split(/,\s*/).some(p=>norm(p)===norm(ten)))o.push({ngay:k,vai:vaiInfo(nhan).ten})}}
+  for(const k of Object.keys(L.ngay||{}).sort()){if(k<hom)continue;for(const [nhan,v] of Object.entries(L.ngay[k])){const t=norm(nhan);if(!/truc cap phat|truc kho|kem|nha thuoc \(ca [12]\)/.test(t))continue;if(String(v).split(/,\s*/).some(p=>norm(p)===norm(ten)))o.push({ngay:k,vai:vaiInfo(nhan).ten})}}
   return o;
 }
 /* ====== Lịch nghỉ của tôi: tô màu theo loại; bấm 1 ngày → xem trạng thái, nghỉ / huỷ – tự lưu (hàng đợi, gộp lệnh) ====== */
@@ -911,6 +918,45 @@ function oPhanTruc(){
       <div class="pt-dem">Số ca trong tháng (trực chính / kèm): ${Object.entries(kq.dem).filter(([,d])=>d.c||d.k).map(([n,d])=>`${esc(((L.nhanVien||[]).find(x=>norm(x.ten)===n)||{ten:n}).ten)} ${d.c}/${d.k}`).join(" · ")}</div>
       <p class="dk-note">Chữ xanh đậm = gợi ý mới, chữ xám = giữ nguyên. Kiểm tra lại rồi bấm "Ghi vào lịch" – web ghi vào lưới "Lịch T…" (ô đã có tên chỉ bị ghi đè khi chọn "Xếp lại cả các ô đã có tên"). Lịch còn có thể sửa tay trong Sheet.</p>`:`<p class="dk-note">Chỉ xếp các ngày từ mai. Dựa trên danh sách "Trực chính", đơn nghỉ đã duyệt và định mức.</p>`}</details>`;
 }
+/* ===== Lãnh đạo: gợi ý ca nhà thuốc – người "Nhà thuốc" (Nhân viên khoa) làm thường quy, chia đều 2 ca;
+   1 người nghỉ → người còn lại làm 2 ca; cả hai nghỉ → để trống (báo đỏ) để lãnh đạo chọn dược sĩ khác. Mở mọi ngày kể cả lễ tết. ===== */
+let NTG={thang:"",kq:null};
+function goiYNT(thang){
+  const hom=iso(HOM),ds=Object.keys(L.nhanSu||{}).filter(k=>k.startsWith(thang)&&k>hom).sort();
+  const nt=(L.nhanVien||[]).filter(x=>x.viTri==="Nhà thuốc"),v1=VAI.find(v=>caNT(v)==="S"),v2=VAI.find(v=>caNT(v)==="C");
+  if(!v1||!v2)return {loi:"Lưới chưa có dòng NHÀ THUỐC (CA 1) và (CA 2)"};
+  const dem={};nt.forEach(x=>dem[norm(x.ten)]=0);
+  const o=ds.map(k=>{const x=(L.ngay||{})[k]||{},d=tuIso(k),r={ngay:k,nt1:String(gt(x,v1)||"").trim(),nt2:String(gt(x,v2)||"").trim(),giu:{}};
+    for(const c of ["nt1","nt2"])if(r[c]){r.giu[c]=1;if(dem[norm(r[c])]!=null)dem[norm(r[c])]++}
+    for(const [c,b] of [["nt1","S"],["nt2","C"]]){if(r[c])continue;
+      /* xoay theo tuần: tuần chẵn người thứ nhất ca 1, tuần lẻ đổi lại; ca 2 ưu tiên người chưa làm ca 1 */
+      const tu=Math.round(dauTuan(d)/6048e5)%2,thu=nt.map((y,i)=>[y,(i+tu+(c==="nt2"?1:0))%nt.length]);
+      const ung=thu.filter(([y])=>!vangBuoi(d,y.ten)[b]).sort((a,b2)=>{const o2=c==="nt2"&&r.nt1;return (o2&&norm(a[0].ten)===norm(r.nt1)?1:0)-(o2&&norm(b2[0].ten)===norm(r.nt1)?1:0)||a[1]-b2[1]}).map(x=>x[0]);
+      if(ung[0]){r[c]=ung[0].ten;dem[norm(ung[0].ten)]++}}
+    return r});
+  return {ds:o,dem};
+}
+function oCaNT(){
+  const thg=[...new Set(Object.keys(L.nhanSu||{}).filter(k=>k>iso(HOM)).map(k=>k.slice(0,7)))].sort();
+  if(!thg.length)return "";if(!NTG.thang||!thg.includes(NTG.thang))NTG.thang=thg[0];
+  const kq=NTG.kq;
+  return `<details class="dk-card"${kq?" open":""}><summary><b>Gợi ý ca nhà thuốc</b> <small class="dk-vt">dành cho lãnh đạo · 2 ca/ngày, mở cả lễ tết</small></summary>
+    <div class="dk-grid"><label>Tháng<select id="nt-th">${thg.map(m=>`<option value="${m}"${m===NTG.thang?" selected":""}>Tháng ${+m.slice(5)}/${m.slice(0,4)}</option>`).join("")}</select></label></div>
+    <div class="ng-b"><button type="button" class="btn primary" id="nt-tao">${kq?"Tạo lại gợi ý":"Tạo gợi ý"}</button>${kq&&kq.ds?`<button type="button" class="btn" id="nt-ghi"${dkBan?" disabled":""}>Ghi vào lịch</button>`:""}</div>
+    ${kq&&kq.loi?`<p class="dk-note warn-t">${esc(kq.loi)}</p>`:kq?`<table class="pt-bang"><thead><tr><th>Ngày</th><th>Ca 1</th><th>Ca 2</th></tr></thead><tbody>${kq.ds.map(r=>`<tr><td>${thuDm(r.ngay)}${oLe(r.ngay)}</td>${["nt1","nt2"].map(c=>`<td class="${r[c]?(r.giu[c]?"giu":"moi"):"thieu"}">${r[c]?esc(r[c])+(r.nt1&&r.nt1===r.nt2&&!r.giu[c]?" (2 ca)":""):"– cần chọn người"}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <div class="pt-dem">Số ca gợi ý trong tháng: ${Object.entries(kq.dem).map(([n,c])=>`${esc(((L.nhanVien||[]).find(x=>norm(x.ten)===n)||{ten:n}).ten)} ${c}`).join(" · ")}</div>
+      <p class="dk-note">Chỉ điền ô trống, không đổi ô đã có tên. Chữ xanh đậm = gợi ý mới, đỏ = cả hai người nhà thuốc nghỉ → chọn dược sĩ khác trực tiếp trong lưới (ô chọn tên). Nhân viên tự đổi ca / nhờ làm thay ở mục "Đổi trực".</p>`
+      :`<p class="dk-note">Xếp các ngày từ mai cho người có vị trí "Nhà thuốc" trong sheet Nhân viên khoa, tránh ngày nghỉ, chia đều số ca.</p>`}</details>`;
+}
+function ganCaNT(){
+  if(!$("nt-tao"))return;
+  $("nt-th").onchange=e=>{NTG.thang=e.target.value;NTG.kq=null;veDK()};
+  $("nt-tao").onclick=()=>{NTG.kq=goiYNT(NTG.thang);veDK()};
+  if($("nt-ghi"))$("nt-ghi").onclick=()=>{const ds=NTG.kq.ds.map(r=>({ngay:r.ngay,nt1:r.giu.nt1?"":r.nt1,nt2:r.giu.nt2?"":r.nt2})).filter(r=>r.nt1||r.nt2);
+    if(!ds.length){dkMsg={t:"warn",s:"Không có ô mới để ghi"};veDK();return}
+    const b=$("nt-ghi");if(!b.dataset.chac){b.dataset.chac=1;b.textContent="Bấm lần nữa để ghi "+ds.length+" ngày";b.classList.add("primary");return}
+    chay("apTruc",{ds,ghiDe:false},{cho:"Đang ghi ca nhà thuốc vào lịch… (khoảng 20–40 giây)",ok:()=>{NTG.kq=null}})};
+}
 function ganPhanTruc(){
   if(!$("pt-tao"))return;
   $("pt-th").onchange=e=>{PT.thang=e.target.value;PT.kq=null;veDK()};
@@ -1031,14 +1077,14 @@ function veDK(){
       <span class="dk-act"><button class="btn" data-huy="${esc(r.ma)}"${dkBan?" disabled":""}>Huỷ đề nghị</button></span></div>`).join("")}</details>`;
   }
   /* Lãnh đạo: phân trực gợi ý */
-  if(S.laLD)h+=oPhanTruc()+oQuanLyMa();
+  if(S.laLD)h+=oPhanTruc()+oCaNT()+oQuanLyMa();
   /* Lịch nghỉ của tôi – bấm ngày để nghỉ / huỷ, tự lưu */
   if(toi)h+=`<div class="dk-card" id="dk-nghi"><h3>Lịch nghỉ của ${esc(toi.ten)} <small class="dk-vt">${esc(toi.viTri||"")}</small></h3><div class="dk-tk" id="dk-tk"></div>
       <div id="dk-cal"></div><div class="dk-ngay" id="dk-ngay"></div></div>`;
   /* Form đổi trực */
   if(toi){
     const nhanTruc=F.nhan&&F.nhan!=="*"?trucCua(F.nhan).filter(t=>t.ngay!==F.ca.split("|")[0]):[];
-    h+=`<form class="dk-card" id="dk-doi"><h3>Đổi trực · nhờ trực thay</h3>${C.truc.length?`<div class="dk-grid">
+    h+=`<form class="dk-card" id="dk-doi"><h3>Đổi trực · đổi ca nhà thuốc · nhờ làm thay</h3>${C.truc.length?`<div class="dk-grid">
       <label>Ca của bạn<select data-f="ca" required><option value="">— Chọn ca —</option>${C.truc.map(t=>{const v=t.ngay+"|"+t.vai;return `<option value="${v}"${F.ca===v?" selected":""}>${thuDm(t.ngay)} · ${esc(t.ten)}</option>`}).join("")}</select></label>
       <label>Người nhận<select data-f="nhan" required><option value="">— Chọn người —</option><option value="*"${F.nhan==="*"?" selected":""}>Cả khoa – ai nhận trước cũng được</option>${khac.filter(x=>!/^(cp|kho)$/.test(F.ca.split("|")[1]||"")||x.chinh).map(x=>`<option${F.nhan===x.ten?" selected":""}>${esc(x.ten)}</option>`).join("")}</select></label>
       <label class="w2">Đổi lại <small>(người nhận trực thay bạn; bạn nhận lại 1 ca của họ – không chọn = nhờ trực thay)</small><select data-f="doi"${F.nhan==="*"?" disabled":""}><option value="">— Không, chỉ nhờ trực thay —</option>${nhanTruc.map(t=>`<option value="${t.ngay}"${F.doi===t.ngay?" selected":""}>${thuDm(t.ngay)} · ${esc(t.vai)}</option>`).join("")}</select></label></div>
@@ -1079,7 +1125,7 @@ function veDK(){
     const nhan=F.nhan,doi=F.doi;
     chay("guiDoiTruc",{ngay,vai,nguoiNhan:nhan==="*"?"":nhan,ngayDoi:nhan==="*"?"":doi},{truoc:()=>{S.cuaToi.doi.push({ma:"",ngay,vai:(S.cuaToi.truc.find(t=>t.ngay===ngay&&t.vai===vai)||{}).ten||"",nhan:nhan==="*"?"":nhan,ngayDoi:doi,tt:"Đang gửi…",huy:false});Object.assign(F,{ca:"",nhan:"",doi:""})}})};
   if($("ics-cp"))$("ics-cp").onclick=()=>{const i=$("ics-url");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}$("ics-cp").textContent="Đã sao chép ✓"};
-  ganPhanTruc();ganQuanLyMa();
+  ganPhanTruc();ganCaNT();ganQuanLyMa();
   el.querySelectorAll("[data-tqm]").forEach(b=>b.onclick=()=>{const thg=[...new Set(Object.keys(L.nhanSu||{}).concat(Object.keys(L.nghi||{})).map(k=>k.slice(0,7)))].sort();TQ.m=thg[thg.indexOf(TQ.m)+ +b.dataset.tqm]||TQ.m;TQ.ngay="";veDK()});
   el.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>{TQ.ngay=TQ.ngay===b.dataset.tq?"":b.dataset.tq;veDK()});
   el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{DL=b.dataset.dl;veDK()});

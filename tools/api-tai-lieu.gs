@@ -267,7 +267,11 @@ const LOAI_NGHI = ['Phép tháng', 'Phép năm', 'Phép ốm', 'Phép con ốm',
 const KNT = 'Không nghỉ trực', laKNT_ = k => boDau_(k).trim() === 'khong nghi truc';
 const KIEU_NGHI = [].concat(...LOAI_NGHI.map(l => [l, l + ' (sáng)', l + ' (chiều)']), ['Nghỉ trực cả ngày', 'Nghỉ trực sáng', 'Nghỉ trực chiều', KNT]);
 const KIEU_CU = ['Nghỉ sáng', 'Nghỉ chiều', 'Nghỉ phép năm', 'Nghỉ phép ốm'];
-const VAI_TRUC = { cp: ['Trực cấp phát', 'truc cap phat'], kho: ['Trực kho', 'truc kho'], kem: ['Kèm buổi trưa', 'kem'] };
+const VAI_TRUC = { cp: ['Trực cấp phát', 'truc cap phat'], kho: ['Trực kho', 'truc kho'], kem: ['Kèm buổi trưa', 'kem'],
+  nt1: ['Nhà thuốc (ca 1)', 'nha thuoc (ca 1)'], nt2: ['Nhà thuốc (ca 2)', 'nha thuoc (ca 2)'] };
+/* Nhà thuốc 2 ca (18/12/2026): mở mọi ngày kể cả lễ tết; ca 1 ≈ buổi sáng, ca 2 ≈ buổi chiều (để tính nghỉ, nhân sự). Dược sĩ nào cũng làm được;
+   1 người làm được cả 2 ca; đổi ca / nhờ làm thay như đổi trực (không áp quy tắc trực chính, nghỉ sau trực). Tên đọc từ dòng NHÀ THUỐC (CA 1/2) của lưới. */
+const CHINH_ = ['cp', 'kho'], NT_ = { nt1: 'S', nt2: 'C' };
 const LANH_DAO = 'Lãnh đạo';
 const nn_ = s => boDau_(s).replace(/\s+/g, ' ').trim();
 const dmy_ = k => k ? k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) : '';
@@ -345,6 +349,10 @@ function taiThang_(id, cThang) {
     T.truc[k] = { cp: String(r[2]).trim(), kho: String(r[3]).trim(), kem: String(r[4]).trim() };
     if (r[16] !== '' && r[17] !== '') { T.oLuoi[k] = { hang: +r[16], cot: +r[17] }; T.ngays.push(k); }
   }
+  { const G = luoi_(ss).getDataRange().getDisplayValues();
+    for (const k of T.ngays) { const o = T.oLuoi[k];
+      for (let i = 1; i <= 16 && o.hang - 1 + i < G.length; i++) { const nh = nn_(G[o.hang - 1 + i][0]);
+        for (const v of Object.keys(NT_)) if (nh.indexOf(VAI_TRUC[v][1]) === 0) T.truc[k][v] = String(G[o.hang - 1 + i][o.cot - 1] || '').trim(); } } }
   sh('Đăng ký nghỉ').getRange(4, 1, 200, 11).getValues().forEach((r, i) => {
     if (!r[0] && !String(r[2]).trim()) return;
     const tu = isoCua_(r[0], tz);
@@ -405,7 +413,7 @@ function demNguoi_(T, k, g) {
     const vang = vangCua_(T, x.ten, k, g);
     for (const b of ['S', 'C']) {
       if (vang.indexOf(b) >= 0) continue;
-      const p = viTriLam_(T, x.ten, k, b, g) || x.viTri;
+      const p = viTriLam_(T, x.ten, k, b, g) || (nn_(trucNgay_(T, k, g)[b === 'S' ? 'nt1' : 'nt2']) === nn_(x.ten) ? 'Nhà thuốc' : x.viTri);
       if (T.dm.some(d => d.boPhan === p && d.buoi === b && d.khong.indexOf(nn_(x.ten)) >= 0)) continue;
       co[p + '|' + b] = (co[p + '|' + b] || 0) + 1;
     }
@@ -530,7 +538,11 @@ function ghiTruc_(T, k, vai, ten) {
 /* ---- Kiểm tra đổi trực ---- */
 function loiTruc_(T, P, vai, k, g) {
   const t = trucNgay_(T, k, g), n = nn_(P), loi = [];
-  for (const v of Object.keys(VAI_TRUC)) if (v !== vai && nn_(t[v]) === n) loi.push(P + ' đã ' + VAI_TRUC[v][0].toLowerCase() + ' ngày ' + dmy_(k).slice(0, 5));
+  if (NT_[vai]) {   /* ca nhà thuốc: chỉ cần không nghỉ buổi đó (được làm 2 ca, được kiêm trực) */
+    if (vangCua_(T, P, k, g).indexOf(NT_[vai]) >= 0) loi.push(P + ' nghỉ ' + (NT_[vai] === 'S' ? 'sáng' : 'chiều') + ' ngày ' + dmy_(k).slice(0, 5));
+    return loi;
+  }
+  for (const v of Object.keys(VAI_TRUC)) if (v !== vai && !NT_[v] && nn_(t[v]) === n) loi.push(P + ' đã ' + VAI_TRUC[v][0].toLowerCase() + ' ngày ' + dmy_(k).slice(0, 5));
   const kn = kieuNghi_(T, P, k, g);
   if (kn) loi.push(P + ' nghỉ ngày ' + dmy_(k).slice(0, 5) + ' (' + kieuCongKhai_(kn).toLowerCase() + ')');
   if (vai !== 'kem') {
@@ -543,14 +555,14 @@ function kiemDoi_(T, r) {
   const loi = [], t = T.truc[r.ngay] || {}, nvB = T.nv.find(x => nn_(x.ten) === nn_(r.nhan)), nvA = T.nv.find(x => nn_(x.ten) === nn_(r.nguoi));
   if (!nvB) loi.push(r.nhan + ' không có trong danh sách nhân viên');
   if (nn_(t[r.vai]) !== nn_(r.nguoi)) loi.push('Lịch đã thay đổi: ' + r.nguoi + ' không còn ' + VAI_TRUC[r.vai][0].toLowerCase() + ' ngày ' + dmy_(r.ngay).slice(0, 5));
-  if (nvB && r.vai !== 'kem' && !nvB.chinh) loi.push(r.nhan + ' không thuộc danh sách trực chính');
+  if (nvB && CHINH_.indexOf(r.vai) >= 0 && !nvB.chinh) loi.push(r.nhan + ' không thuộc danh sách trực chính');
   const g = { truc: {} }; g.truc[r.ngay] = Object.assign({}, t); g.truc[r.ngay][r.vai] = r.nhan;
   let vaiE = '';
   if (r.ngayDoi) {
     const e = Object.assign({}, trucNgay_(T, r.ngayDoi, g));
     vaiE = Object.keys(VAI_TRUC).find(v => nn_(e[v]) === nn_(r.nhan)) || '';
     if (!vaiE) loi.push(r.nhan + ' không có lịch trực ngày ' + dmy_(r.ngayDoi).slice(0, 5));
-    else { if (vaiE !== 'kem' && nvA && !nvA.chinh) loi.push(r.nguoi + ' không thuộc danh sách trực chính'); e[vaiE] = r.nguoi; g.truc[r.ngayDoi] = e; }
+    else { if (CHINH_.indexOf(vaiE) >= 0 && nvA && !nvA.chinh) loi.push(r.nguoi + ' không thuộc danh sách trực chính'); e[vaiE] = r.nguoi; g.truc[r.ngayDoi] = e; }
   }
   if (!loi.length) { loi.push(...loiTruc_(T, r.nhan, r.vai, r.ngay, g)); if (vaiE) loi.push(...loiTruc_(T, r.nguoi, vaiE, r.ngayDoi, g)); }
   const ks = [r.ngay, congNgay_(r.ngay, 1)].concat(r.ngayDoi ? [r.ngayDoi, congNgay_(r.ngayDoi, 1)] : []);
@@ -566,9 +578,9 @@ function timTheoMa_(ma) {
   }
   throw new Error('Không tìm thấy đơn ' + ma);
 }
-function canhBaoTruc_(T, ten, ks) {
+function canhBaoTruc_(T, ten, ks, bu) {
   const n = nn_(ten), o = [];
-  for (const k of ks) { const t = T.truc[k] || {}; for (const v of Object.keys(VAI_TRUC)) if (nn_(t[v]) === n) o.push(VAI_TRUC[v][0].toLowerCase() + ' ' + dmy_(k).slice(0, 5)); }
+  for (const k of ks) { const t = T.truc[k] || {}; for (const v of Object.keys(VAI_TRUC)) if (nn_(t[v]) === n && !(NT_[v] && bu && bu.indexOf(NT_[v]) < 0)) o.push(VAI_TRUC[v][0].toLowerCase() + ' ' + dmy_(k).slice(0, 5)); }
   return o.length ? 'Đang có lịch ' + o.join(', ') + ' – nhớ nhờ người trực thay' : '';
 }
 const HANH_DONG_ = {
@@ -580,7 +592,7 @@ const HANH_DONG_ = {
     for (const x of ds) {
       const k = String(x.ngay || ''); if (!/^\d{4}-\d\d-\d\d$/.test(k) || k < hom) continue;
       const T = thangCuaNgay_(k); T0 = T0 || T;
-      for (const v of ['cp', 'kho', 'kem']) {
+      for (const v of ['cp', 'kho', 'kem', 'nt1', 'nt2']) {
         const ten = String(x[v] || '').trim(); if (!ten) continue;
         const nv = T.nv.find(y => nn_(y.ten) === nn_(ten)); if (!nv) { bo++; continue; }
         const cu = (T.truc[k] || {})[v] || '';
@@ -766,7 +778,7 @@ function nghiMotNgay_(ai, k, kieu, b) {
   const trung = T.dk.find(r => nn_(r.ten) === nn_(nv.ten) && /^(|Đã duyệt|Chờ duyệt|Chờ người làm thay)$/.test(r.tt) && r.tu <= k && k <= r.den && buoiCua_(r.kieu).some(x => bu0.indexOf(x) >= 0));
   if (trung) throw new Error('đã có đơn "' + trung.kieu + '" ngày này');
   const ks = [k], don = { tu: k, den: k, ten: nv.ten, kieu: kieu, ghiChu: String(b.ghiChu || '').slice(0, 200), tt: 'Đã duyệt', ma: maDon_('N'), note: '' };
-  const thieu = thieuMoi_(T, ks, { dk: [don] }, null), cb = canhBaoTruc_(T, nv.ten, ks);
+  const thieu = thieuMoi_(T, ks, { dk: [don] }, null), cb = canhBaoTruc_(T, nv.ten, ks, bu0);
   let thay = null; const lts = [];
   if (b.nguoiThay) {
     thay = T.nv.find(x => nn_(x.ten) === nn_(b.nguoiThay));
