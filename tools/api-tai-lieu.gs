@@ -353,18 +353,18 @@ function taiThang_(id, cThang) {
     for (const k of T.ngays) { const o = T.oLuoi[k];
       for (let i = 1; i <= 16 && o.hang - 1 + i < G.length; i++) { const nh = nn_(G[o.hang - 1 + i][0]);
         for (const v of Object.keys(NT_)) if (nh.indexOf(VAI_TRUC[v][1]) === 0) T.truc[k][v] = String(G[o.hang - 1 + i][o.cot - 1] || '').trim(); } } }
-  sh('Đăng ký nghỉ').getRange(4, 1, 200, 11).getValues().forEach((r, i) => {
+  sh('Đăng ký nghỉ').getRange(4, 1, sh('Đăng ký nghỉ').getMaxRows() - 3, 11).getValues().forEach((r, i) => {
     if (!r[0] && !String(r[2]).trim()) return;
     const tu = isoCua_(r[0], tz);
     T.dk.push({ hang: i + 4, tu: tu, den: isoCua_(r[1], tz) || tu, ten: String(r[2]).trim(), kieu: String(r[4]).trim(), ghiChu: String(r[5]),
       tt: String(r[6]).trim(), thay: String(r[7]).trim(), ma: String(r[9]).trim(), note: String(r[10]), luc: r[8] instanceof Date ? Utilities.formatDate(r[8], tz, 'dd/MM HH:mm') : String(r[8] || '') });
   });
-  sh('Làm thay').getRange(2, 1, 299, 9).getValues().forEach((r, i) => {
+  sh('Làm thay').getRange(2, 1, sh('Làm thay').getMaxRows() - 1, 9).getValues().forEach((r, i) => {
     if (!r[0] || !String(r[2]).trim()) return;
     T.lt.push({ hang: i + 2, ngay: isoCua_(r[0], tz), buoi: String(r[1]).trim() || 'Cả ngày', ten: String(r[2]).trim(), viTri: String(r[4]).trim(),
       ghiChu: String(r[5]), tt: String(r[6]).trim(), ma: String(r[7]).trim() });
   });
-  sh('Đổi trực').getRange(2, 1, 299, 10).getValues().forEach((r, i) => {
+  sh('Đổi trực').getRange(2, 1, sh('Đổi trực').getMaxRows() - 1, 10).getValues().forEach((r, i) => {
     if (!String(r[0]).trim()) return;
     T.dt.push({ hang: i + 2, ma: String(r[0]).trim(), ngay: isoCua_(r[2], tz), vai: maVai_(r[3]), nguoi: String(r[4]).trim(), nhan: String(r[5]).trim(),
       ngayDoi: isoCua_(r[6], tz), tt: String(r[7]).trim(), note: String(r[8]) });
@@ -500,21 +500,32 @@ function taoMaCaNhan() {
 }
 
 /* ---- Ghi sheet ---- */
-function dongTrong_(T, ten, tu, dung, het) { const s = {}; dung.forEach(h => { s[h] = 1; }); let h = tu; while (s[h] && h <= het) h++; if (h > het) throw new Error('Sheet "' + ten + '" đã hết dòng – báo lãnh đạo'); return h; }
+/* Dòng trống đầu tiên; hết dòng thì tự thêm 200 dòng (kèm định dạng, danh sách chọn của dòng cuối) – 24/12/2026 */
+function dongTrong_(T, ten, tu, dung) {
+  const s = {}; dung.forEach(h => { s[h] = 1; }); let h = tu; while (s[h]) h++;
+  const sh = T.ss.getSheetByName(ten), het = sh.getMaxRows();
+  if (h > het) {
+    sh.insertRowsAfter(het, 200);
+    const nc = sh.getMaxColumns(), cuoi = sh.getRange(het, 1, 1, nc), moi = sh.getRange(het + 1, 1, 200, nc);
+    cuoi.copyTo(moi, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    cuoi.copyTo(moi, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+  }
+  return h;
+}
 function ghiDon_(T, o) {
-  const sh = T.ss.getSheetByName('Đăng ký nghỉ'), h = dongTrong_(T, 'Đăng ký nghỉ', 4, T.dk.map(r => r.hang), 203);
+  const sh = T.ss.getSheetByName('Đăng ký nghỉ'), h = dongTrong_(T, 'Đăng ký nghỉ', 4, T.dk.map(r => r.hang));
   sh.getRange(h, 1, 1, 3).setValues([[ngayCua_(o.tu), o.den !== o.tu ? ngayCua_(o.den) : '', o.ten]]);
   sh.getRange(h, 5, 1, 7).setValues([[o.kieu, o.ghiChu || '', o.tt, o.thay || '', new Date(), o.ma, o.note || '']]);
   o.hang = h; o.luc = Utilities.formatDate(new Date(), TZ_VN, 'dd/MM HH:mm'); T.dk.push(o);
 }
 function ghiLamThay_(T, o) {
-  const sh = T.ss.getSheetByName('Làm thay'), h = dongTrong_(T, 'Làm thay', 2, T.lt.map(r => r.hang), 300);
+  const sh = T.ss.getSheetByName('Làm thay'), h = dongTrong_(T, 'Làm thay', 2, T.lt.map(r => r.hang));
   sh.getRange(h, 1, 1, 3).setValues([[ngayCua_(o.ngay), o.buoi, o.ten]]);
   sh.getRange(h, 5, 1, 5).setValues([[o.viTri, o.ghiChu || '', o.tt, o.ma, new Date()]]);
   o.hang = h; T.lt.push(o);
 }
 function ghiDoi_(T, o) {
-  const sh = T.ss.getSheetByName('Đổi trực'), h = dongTrong_(T, 'Đổi trực', 2, T.dt.map(r => r.hang), 300);
+  const sh = T.ss.getSheetByName('Đổi trực'), h = dongTrong_(T, 'Đổi trực', 2, T.dt.map(r => r.hang));
   sh.getRange(h, 1, 1, 10).setValues([[o.ma, new Date(), ngayCua_(o.ngay), VAI_TRUC[o.vai][0], o.nguoi, o.nhan, o.ngayDoi ? ngayCua_(o.ngayDoi) : '', o.tt, o.note || '', '']]);
   o.hang = h; T.dt.push(o);
 }
