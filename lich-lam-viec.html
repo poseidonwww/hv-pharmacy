@@ -879,7 +879,7 @@ async function chayHang(){
     const v=HANG[0],gop=[v];
     for(const w of HANG.slice(1)){if(w.hd!==v.hd)break;if(v.hd==="guiNghi"&&(w.du.kieu!==v.du.kieu||w.du.nguoiThay!==v.du.nguoiThay||w.du.ghiChu!==v.du.ghiChu))break;gop.push(w)}
     const du=v.hd==="guiNghi"?Object.assign({},v.du,{ngays:gop.flatMap(x=>x.du.ngays)}):{mas:gop.flatMap(x=>x.du.mas)};
-    try{const d=await goiApi(v.hd,du);HANG.splice(0,gop.length);ttLuu={t:/không|thiếu|chờ/i.test(d.thongBao||"")?"warn":"ok",s:"✓ "+(d.thongBao||"Đã lưu")}}
+    try{const d=await goiApi(v.hd,du);HANG.splice(0,gop.length);const tb=d.thongBao||"Đã lưu",hong=/KHÔNG ghi được|Không huỷ được/.test(tb);ttLuu={t:hong?"err":/không|thiếu|chờ/i.test(tb)?"warn":"ok",s:(hong?"⚠ ":"✓ ")+tb}}
     catch(e){HANG.splice(0,gop.length);ttLuu={t:"err",s:"Chưa lưu được: "+e.message};
       try{await goiApi("cuaToi",{});const r=await fetch(TAI_LIEU_API);const dd=await r.json();if(dd.lich&&dd.lich.ngay)setLich(dd.lich)}catch(x){}}
     for(const w of HANG)w.apDung();
